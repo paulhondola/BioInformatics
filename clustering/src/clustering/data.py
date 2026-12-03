@@ -48,7 +48,8 @@ class Dataset:
 
 def load_dataset(fasta: Path, tree: Path) -> Dataset:
     """Load FASTA + Newick; raise ``ValueError`` if labels differ between FASTA, tree and SPECIES."""
-    recs = list(SeqIO.parse(fasta, "fasta"))
+    with open(fasta) as fh:
+        recs = list(SeqIO.parse(fh, "fasta"))
     labels = tuple(r.description.split()[0] for r in recs)
     seqs = tuple(str(r.seq).upper() for r in recs)
     t = Phylo.read(tree, "newick")
