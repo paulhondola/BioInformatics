@@ -7,7 +7,7 @@ from clustering.cluster import (
     kmeans_sweep,
 )
 from clustering.features import kmer_frequencies
-from clustering.plot import draw_annotated_tree, draw_dendrogram, draw_pca
+from clustering.plot import ABBR, draw_annotated_tree, draw_dendrogram, draw_pca
 
 
 def test_all_three_pngs(tmp_path, dataset):
@@ -30,3 +30,8 @@ def test_all_three_pngs(tmp_path, dataset):
         assert p.exists() and p.stat().st_size > 20_000
     panels[2] = ("DBSCAN best", None)
     draw_pca(dataset, X, panels, tmp_path / "p2.png")
+
+
+def test_short_labels_unique(dataset):
+    shorts = [ABBR[label] for label in dataset.labels]
+    assert len(set(shorts)) == len(shorts) == 12

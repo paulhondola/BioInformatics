@@ -21,10 +21,28 @@ NOISE = "#bbbbbb"
 TAB10 = plt.get_cmap("tab10")
 
 
-def short(label: str) -> str:
-    """Homo_sapiens -> Hsa (genus initial + first two letters of the species)."""
-    genus, species = label.split("_")[:2]
-    return genus[0] + species[:2]
+ABBR: dict[str, str] = {
+    "Homo_sapiens": "Hsa",
+    "Pan_troglodytes": "Ptr",
+    "Macaca_mulatta": "Mml",
+    "Mus_musculus": "Mmu",
+    "Rattus_norvegicus": "Rno",
+    "Canis_lupus_familiaris": "Cfa",
+    "Bos_taurus": "Bta",
+    "Sus_scrofa": "Ssc",
+    "Gallus_gallus": "Gga",
+    "Xenopus_tropicalis": "Xtr",
+    "Danio_rerio": "Dre",
+    "Oryzias_latipes": "Ola",
+}
+# Label offsets in points for the dense mammal cluster; default is (3, 3).
+NUDGE: dict[str, tuple[int, int]] = {
+    "Mml": (-24, 6),
+    "Ptr": (-24, -4),
+    "Bta": (9, 6),
+    "Hsa": (9, -3),
+    "Cfa": (9, -12),
+}
 
 
 def _cluster_color(c: int) -> str:
@@ -90,7 +108,7 @@ def draw_pca(
     P = pca.fit_transform(X)
     var = pca.explained_variance_ratio_
     fig, axes = plt.subplots(2, 3, figsize=(11, 6.8))
-    shorts = [short(label) for label in ds.labels]
+    shorts = [ABBR[label] for label in ds.labels]
     group_colors = [GROUP_COLORS[g] for g in ds.groups]
     for ax, (title, part) in zip(axes.flat, [*panels, ("Taxonomic group", None)]):
         if title == "Taxonomic group":
@@ -121,7 +139,11 @@ def draw_pca(
         if part is not None or title == "Taxonomic group":
             for (x, y), s in zip(P, shorts):
                 ax.annotate(
-                    s, (x, y), xytext=(3, 3), textcoords="offset points", fontsize=7
+                    s,
+                    (x, y),
+                    xytext=NUDGE.get(s, (3, 3)),
+                    textcoords="offset points",
+                    fontsize=7,
                 )
         ax.set_title(title, fontsize=8)
         ax.margins(0.12)
@@ -191,7 +213,7 @@ def draw_annotated_tree(
     for side in ("top", "right", "left", "bottom"):
         ax.spines[side].set_visible(False)
     _group_legend(ax, loc="upper left")
-    note = "H* / KM* / DB*: best hierarchical / K-means / DBSCAN; H3 / KM3: K=3; grey = noise."
+    note = "H* / KM* / DB*: best hierarchical / K-means / DBSCAN; H3 / KM3: K=3.\nSquare colours are cluster ids within each column (not taxonomic groups); grey = noise."
     fig.text(0.5, 0.01, note, ha="center", fontsize=7)
-    fig.tight_layout(rect=(0, 0.04, 1, 1))
+    fig.tight_layout(rect=(0, 0.07, 1, 1))
     return _save(fig, out)
