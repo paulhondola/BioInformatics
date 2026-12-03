@@ -16,7 +16,7 @@ from sklearn.metrics import silhouette_score
 @dataclass(frozen=True)
 class Partition:
     method: str  # "hierarchical" | "kmeans" | "dbscan"
-    param: str  # "K=3" or "eps=0.0419,min_samples=2"
+    param: str  # "K=3" or "eps=0.04190,min_samples=2"
     assign: tuple[int, ...]  # aligned with Dataset.labels, noise = -1
     silhouette: float | None
     eps: float | None = None
@@ -98,7 +98,7 @@ def dbscan_sweep(X: np.ndarray, min_samples=(2, 3)) -> list[Partition]:
             parts.append(
                 Partition(
                     "dbscan",
-                    f"eps={eps:.4f},min_samples={m}",
+                    f"eps={eps:.5f},min_samples={m}",
                     assign,
                     silhouette(X, assign),
                     eps=eps,

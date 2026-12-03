@@ -31,7 +31,7 @@
 
 \taskheading{1. Date și arbore reutilizat}
 Am copiat (nu importat) din Lab 04 în \texttt{data/}: \texttt{tp53\_cds.fasta} (CDS \emph{TP53} la 12 vertebrate — primate Hsa, Ptr, Mml; rozătoare Mmu, Rno; Laurasiatheria Cfa, Bta, Ssc; pasărea Gga, broasca Xtr, peștii Dre, Ola) și \texttt{tree\_paulhondola.nwk} (arborele NJ pe distanțe Jukes–Cantor, înrădăcinat pe pești).
-\textbf{Caracteristici:} frecvențele celor $4^3=64$ de 3-meri suprapuși ai fiecărei secvențe (normalizate la suma 1, fără scalare; 3-merii cu baze ambigue — un \texttt{Y} la Ola — sunt ignorați), distanță euclidiană (\texttt{results/kmer\_freqs\_paulhondola.csv}).
+\textbf{Caracteristici:} frecvențele celor $4^3=64$ de 3-meri suprapuși ai fiecărei secvențe (normalizate la suma 1, fără scalare; 3-merii cu baze ambigue — 5 baze \texttt{Y} la Ola — sunt ignorați), distanță euclidiană (\texttt{results/kmer\_freqs\_paulhondola.csv}).
 \textbf{De ce nu matricea JC din Lab 04:} arborele a fost construit chiar din ea, deci clusterele ar reproduce arborele prin construcție (circularitate). Cu caracteristici independente de arbore, concordanța cluster–clade devine un test real.
 GC\% în CDS: mamifere 54.7–58.7, Xtr 56.3, Dre 49.6, Ola 52.6, \textbf{Gga 67.2}.
 
@@ -55,7 +55,7 @@ K & ierarh. & K-means & ierarh. & K-means & partiție \\ \midrule
 \textbf{Ierarhic} (SciPy, \emph{average linkage}) și \textbf{K-means} (\texttt{n\_init=50}, \texttt{random\_state=0}) pentru K=2..6; \textbf{DBSCAN} cu \texttt{min\_samples} $\in\{2,3\}$ și eps = fiecare din cele 66 de distanțe distincte (132 de setări). Se alege Silhouette maxim (egalități $\to$ K/eps mai mic). Ambele metode cu K aleg \textbf{K=2} (0.5033): găina singură contra restului.
 \end{minipage}
 
-\textbf{DBSCAN:} doar 11 din 132 de setări dau $\geq2$ clustere (toate cu \texttt{min\_samples}=2; cu 3 nu apar niciodată două clustere). Maximul, Silhouette \textbf{0.4089} la eps=0.0419: \{8 mamifere + Xtr\} | \{Dre, Ola\}, \textbf{Gga = zgomot}. Silhouette e calculat doar pe punctele care nu sunt zgomot — eliminând cel mai izolat punct, valoarea nu e direct comparabilă cu cele de mai sus. Rezultatul e fragil: rămâne neschimbat doar pentru eps $\in$ [0.0419, 0.0440) — sub prag peștii sunt zgomot, la 0.0440 se unesc cu restul.
+\textbf{DBSCAN:} doar 11 din 132 de setări dau $\geq2$ clustere (toate cu \texttt{min\_samples}=2; cu 3 nu apar niciodată două clustere). Maximul, Silhouette \textbf{0.4089} la eps=0.04190: \{8 mamifere + Xtr\} | \{Dre, Ola\}, \textbf{Gga = zgomot}. Silhouette e calculat doar pe punctele care nu sunt zgomot — eliminând cel mai izolat punct, valoarea nu e direct comparabilă cu cele de mai sus. Rezultatul e fragil: rămâne neschimbat doar pentru eps $\in$ [0.0419, 0.0440) — sub prag peștii sunt zgomot, la 0.0440 se unesc cu restul.
 
 \taskheading{3. Vizualizări}
 \begin{minipage}[t]{0.49\textwidth}\vspace{0pt}
@@ -67,9 +67,10 @@ K & ierarh. & K-means & ierarh. & K-means & partiție \\ \midrule
 \footnotesize Arborele NJ din Lab 04 adnotat: o coloană per partiție (H*/KM*/DB* = cele mai bune, H3/KM3 = K=3; gri = zgomot).
 \end{minipage}
 
-\vspace{3pt}
-{\centering\includegraphics[width=0.77\textwidth]{../../results/pca_paulhondola.png}\par
-\footnotesize PCA pe 3-meri (PC1 47\%, PC2 26\%), colorat după fiecare partiție; ultimul panou = grupul taxonomic. PC1 are corelație 0.98 cu GC\%.\par}
+\begin{figure}[t]
+{\centering\includegraphics[width=\textwidth]{../../results/pca_paulhondola.png}\par
+\footnotesize PCA pe 3-meri (secțiunea 3; PC1 47\%, PC2 26\%), colorat după fiecare partiție; ultimul panou = grupul taxonomic. PC1 are corelație 0.98 cu GC\%.\par}
+\end{figure}
 
 \taskheading{4. Clustere vs.\ clade}
 \begin{minipage}[t]{0.50\textwidth}\vspace{0pt}
@@ -79,7 +80,7 @@ K & ierarh. & K-means & ierarh. & K-means & partiție \\ \midrule
 partiție & parametru & K & Silh. & ARI & monofil. \\ \midrule
 hier\_best & K=2 & 2 & 0.5033 & $-0.1096$ & 0/1 \\
 kmeans\_best & K=2 & 2 & 0.5033 & $-0.1096$ & 0/1 \\
-dbscan\_best & eps=0.0419, ms=2 & 2 & 0.4089 & 0.7136 & 1/2 \\
+dbscan\_best & eps=0.04190, ms=2 & 2 & 0.4089 & 0.7136 & 1/2 \\
 hier\_k3 & K=3 & 3 & 0.3748 & 0.7302 & 1/2 \\
 kmeans\_k3 & K=3 & 3 & 0.3497 & 0.9086 & 1/2 \\
 \bottomrule
@@ -90,11 +91,12 @@ ARI = acordul cu arborele tăiat în același număr de clade (K=2: pești | tet
 \end{minipage}
 
 \textbf{Suprapuneri:} mamiferele sunt în același cluster pentru K$\leq$5 și în DBSCAN, iar Dre+Ola sunt împreună până la K=4. De la K=4 acordul crește (ARI 0.9385), iar la K=5–6 partițiile coincid exact cu tăierea arborelui (ARI 1.0000) — dar cu Silhouette mic (0.2769, 0.1606).
-\textbf{Discrepanțe:} (1) Partiția cu Silhouette maxim (K=2) are ARI $-0.1096$, sub nivelul întâmplării: grupul de 11 nu este o cladă, ci „toți în afară de găină”. Gga este un \emph{outlier} compozițional (GC 67.2\% față de 49.6–58.7\%; 3-merii care conțin CG au frecvența totală 0.154, față de 0.066–0.091 la mamifere). (2) Perechea soră din arbore, Xtr+Gga, nu apare în nicio partiție: găina e izolată, iar broasca merge cu mamiferele (ierarhic) sau cu peștii (K-means). Xtr+Dre+Ola nu e o cladă, ci o grupare de „non-amniote” (probabil o stare ancestrală comună). (3) Sub-cladele mamiferelor apar abia la K=6 și doar parțial: se separă rozătoarele (Mmu+Rno, ramurile lungi din Lab 04), iar primatele și Laurasiatheria rămân împreună. Silhouette maxim $\neq$ concordanță filogenetică: kmeans\_k3 are cel mai mic Silhouette dintre cele cinci, dar cel mai mare ARI.
+\textbf{Discrepanțe:} (1) Partiția cu Silhouette maxim (K=2) are ARI $-0.1096$, sub nivelul întâmplării: grupul de 11 nu este o cladă, ci „toți în afară de găină”. Gga este un \emph{outlier} compozițional (GC 67.2\% față de 49.6–58.7\%; 3-merii care conțin CG au frecvența totală 0.154, față de 0.066–0.091 la mamifere). (2) Perechea Xtr+Gga din arborele NJ nu apare în nicio partiție: găina e izolată, iar broasca merge cu mamiferele (ierarhic) sau cu peștii (K-means). Însă Lab 04 a interpretat Xtr+Gga ca probabil artefact de \emph{long-branch attraction} (păsările sunt amniote, surori cu mamiferele), deci o parte din ARI$<$1 la K=3 reflectă incertitudinea arborelui, nu doar a clusteringului. Gruparea K-means \{Xtr, Dre, Ola\} coincide cu bipartiția \{Dre, Ola, Xtr\} din arborele Clustal Omega (Lab 04); în arborele înrădăcinat pe pești nu e o cladă, ci o grupare de „non-amniote” (probabil o stare ancestrală comună). (3) Sub-cladele mamiferelor apar abia la K=6 și doar parțial: se separă rozătoarele (Mmu+Rno, ramurile lungi din Lab 04), iar primatele și Laurasiatheria rămân împreună. Silhouette maxim $\neq$ concordanță filogenetică: kmeans\_k3 are cel mai mic Silhouette dintre cele cinci, dar cel mai mare ARI.
 
+\newpage
 \taskheading{5. Interpretare și reflecție — diferențele dintre metode}
-\textbf{Compoziție, nu descendență.} 3-merii măsoară compoziția (GC, uzul codonilor, CpG), nu istoria substituțiilor; două secvențe pot avea compoziție asemănătoare fără strămoș comun recent (convergență compozițională), deci similaritatea aici nu este omologie. Ipoteză pentru găină: genomul păsărilor are regiuni bogate în gene cu GC ridicat (izocore, conversie genică orientată spre GC), care deplasează a treia poziție a codonilor; arborele JC, bazat pe substituții în aliniamente, o plasează totuși între tetrapode, lângă broască.
-\textbf{Diferențele dintre metode.} Ierarhic și K-means dau aceleași partiții la K=2,4,5,6; diferă doar la K=3, prin broască, aflată la granița dintre grupuri (distanța medie Xtr–mamifere 0.043, Xtr–pești 0.049). \emph{Average linkage} decide local și ireversibil: Xtr se unește întâi cu mamiferele (Silhouette 0.3748). K-means minimizează varianța în jurul centroizilor și găsește suma pătratelor mai mică (0.00450 vs.\ 0.00456) mutând Xtr la pești (Silhouette 0.3497) — obiective diferite, aceeași geometrie. DBSCAN nu cere K și nu forțează găina într-un cluster, ci o declară zgomot; astfel obține cea mai „filogenetică” partiție cu două grupuri (ARI 0.7136 vs.\ $-0.1096$), dar depinde critic de eps, iar la 12 puncte densitatea e slab definită.
+\textbf{Compoziție, nu descendență.} 3-merii măsoară compoziția (GC, uzul codonilor, CpG), nu istoria substituțiilor; două secvențe pot avea compoziție asemănătoare fără strămoș comun recent (convergență compozițională), deci similaritatea aici nu este omologie. Ipoteză pentru găină: genomul păsărilor are regiuni bogate în gene cu GC ridicat (izocore, conversie genică orientată spre GC), care deplasează a treia poziție a codonilor; în arborele NJ găina stă lângă broască, dar probabil din atracția ramurilor lungi (Lab 04) — ca amniot, ar trebui să fie soră cu mamiferele.
+\textbf{Diferențele dintre metode.} Ierarhic și K-means dau aceleași partiții la K=2,4,5,6; diferă doar la K=3, prin broască, aflată la granița dintre grupuri (distanța medie Xtr–mamifere 0.043, Xtr–pești 0.049). \emph{Average linkage} decide local și ireversibil: Xtr se unește întâi cu mamiferele (Silhouette 0.3748). K-means minimizează varianța în jurul centroizilor și găsește suma pătratelor mai mică (0.00450 vs.\ 0.00456) mutând Xtr la pești (Silhouette 0.3497) — obiective diferite, aceeași geometrie. DBSCAN nu cere K și nu forțează găina într-un cluster, ci o declară zgomot; astfel obține cea mai „filogenetică” partiție cu două grupuri (ARI 0.7136, cu Gga numărată ca singleton, vs.\ $-0.1096$), dar depinde critic de eps, iar la 12 puncte densitatea e slab definită.
 \textbf{Reflecție.} \emph{Aliniere cu arborele:} grupările mari (mamifere, pești) se regăsesc, dar partiția optimă după Silhouette nu; concordanța crește cu K pe măsură ce calitatea clusterelor scade. \emph{Ce explică diferențele:} caracteristicile (compoziție vs.\ substituții), obiectivul fiecărei metode (legătură medie, centroizi, densitate) și un singur gen, cu un \emph{outlier} puternic. \emph{Aplicații:} la \emph{subtipuri de boală}, clustering pe expresie sau mutații propune subtipuri, iar filogenia clonală a tumorilor arată dacă sunt linii evolutive sau fenotipuri convergente; la \emph{familii de gene}, clustering-ul pe secvență propune familii, iar arborele separă ortologii de paralogi; la \emph{evoluția funcțională}, clusterele funcționale proiectate pe arbore arată dacă o funcție a apărut o dată (moștenire) sau de mai multe ori (convergență).
 
 \end{document}

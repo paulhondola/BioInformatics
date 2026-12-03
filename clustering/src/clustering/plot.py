@@ -18,7 +18,8 @@ from clustering.cluster import Partition
 from clustering.data import GROUP_COLORS, Dataset
 
 NOISE = "#bbbbbb"
-TAB10 = plt.get_cmap("tab10")
+# Cluster ids: hues kept away from GROUP_COLORS (red/orange/purple/green/blue/slate).
+CLUSTER_COLORS = ("#111111", "#ff69b4", "#00ced1", "#bcbd22", "#8c564b", "#f5deb3")
 
 
 ABBR: dict[str, str] = {
@@ -46,14 +47,14 @@ NUDGE: dict[str, tuple[int, int]] = {
 
 
 def _cluster_color(c: int) -> str:
-    return NOISE if c < 0 else matplotlib.colors.to_hex(TAB10(c % 10))
+    return NOISE if c < 0 else CLUSTER_COLORS[c % len(CLUSTER_COLORS)]
 
 
-def _group_legend(ax, **kw) -> None:
+def _group_legend(ax, fontsize: float = 10, **kw) -> None:
     ax.legend(
         handles=[Patch(color=c, label=g) for g, c in GROUP_COLORS.items()],
         frameon=False,
-        fontsize=8,
+        fontsize=fontsize,
         **kw,
     )
 
@@ -70,7 +71,7 @@ def draw_dendrogram(ds: Dataset, linkage: np.ndarray, out: Path) -> Path:
     """Average-linkage dendrogram with group-coloured labels and dashed K=2 / K=3 cuts."""
     names = [label.replace("_", " ") for label in ds.labels]
     group_of = {n: g for n, g in zip(names, ds.groups)}
-    fig, ax = plt.subplots(figsize=(6.4, 4.6))
+    fig, ax = plt.subplots(figsize=(5.6, 4.4))
     dendrogram(
         linkage, labels=names, ax=ax, color_threshold=0, above_threshold_color="black"
     )
@@ -78,7 +79,7 @@ def draw_dendrogram(ds: Dataset, linkage: np.ndarray, out: Path) -> Path:
         t.set_color(GROUP_COLORS[group_of[t.get_text()]])
         t.set_rotation(45)
         t.set_ha("right")
-        t.set_fontsize(8)
+        t.set_fontsize(10)
     for k in (2, 3):
         h = (linkage[-k + 1, 2] + linkage[-k, 2]) / 2
         ax.axhline(h, ls="--", lw=1, color="#555555")
@@ -89,12 +90,13 @@ def draw_dendrogram(ds: Dataset, linkage: np.ndarray, out: Path) -> Path:
             transform=ax.get_yaxis_transform(),
             ha="left",
             va="bottom",
-            fontsize=8,
+            fontsize=10,
         )
     ax.set_title("Hierarchical clustering of 3-mer profiles (average linkage)")
     ax.set_ylabel("Euclidean distance")
     for side in ("top", "right"):
         ax.spines[side].set_visible(False)
+    ax.set_ylim(0, linkage[-1, 2] * 1.3)  # headroom so the legend clears the top merge
     _group_legend(ax, loc="upper right", ncol=3)
     fig.tight_layout()
     return _save(fig, out)
@@ -107,7 +109,7 @@ def draw_pca(
     pca = PCA(2)
     P = pca.fit_transform(X)
     var = pca.explained_variance_ratio_
-    fig, axes = plt.subplots(2, 3, figsize=(11, 6.8))
+    fig, axes = plt.subplots(2, 3, figsize=(9.5, 6.2))
     shorts = [ABBR[label] for label in ds.labels]
     group_colors = [GROUP_COLORS[g] for g in ds.groups]
     for ax, (title, part) in zip(axes.flat, [*panels, ("Taxonomic group", None)]):
@@ -135,7 +137,8 @@ def draw_pca(
             )
             ax.scatter(P[noise, 0], P[noise, 1], c=NOISE, marker="x", s=45)
             sil = "n/a" if part.silhouette is None else f"{part.silhouette:.2f}"
-            title = f"{title}\n{part.param}, Silhouette {sil}"
+            param = part.param.replace("min_samples", "ms")
+            title = f"{title}\n{param}, Silhouette {sil}"
         if part is not None or title == "Taxonomic group":
             for (x, y), s in zip(P, shorts):
                 ax.annotate(
@@ -143,15 +146,21 @@ def draw_pca(
                     (x, y),
                     xytext=NUDGE.get(s, (3, 3)),
                     textcoords="offset points",
-                    fontsize=7,
+                    fontsize=8.5,
                 )
-        ax.set_title(title, fontsize=8)
+        ax.set_title(title, fontsize=9)
         ax.margins(0.12)
-        ax.set_xlabel(f"PC1 ({var[0]:.0%})", fontsize=8)
-        ax.set_ylabel(f"PC2 ({var[1]:.0%})", fontsize=8)
-        ax.tick_params(labelsize=7)
-    _group_legend(axes.flat[5], loc="best")
-    fig.tight_layout()
+        ax.set_xlabel(f"PC1 ({var[0]:.0%})", fontsize=9)
+        ax.set_ylabel(f"PC2 ({var[1]:.0%})", fontsize=9)
+        ax.tick_params(labelsize=8)
+    fig.legend(
+        handles=[Patch(color=c, label=g) for g, c in GROUP_COLORS.items()],
+        loc="lower center",
+        ncol=len(GROUP_COLORS),
+        frameon=False,
+        fontsize=9,
+    )
+    fig.tight_layout(rect=(0, 0.05, 1, 1))
     return _save(fig, out)
 
 
@@ -160,7 +169,7 @@ def draw_annotated_tree(
 ) -> Path:
     """Lab 04 tree with one column of coloured squares per partition right of the leaf labels."""
     color_of = {n: GROUP_COLORS[g] for n, g in zip(ds.labels, ds.groups)}
-    fig, ax = plt.subplots(figsize=(6.4, 4.8))
+    fig, ax = plt.subplots(figsize=(5.6, 4.6))
     Phylo.draw(
         ds.tree,
         axes=ax,
@@ -179,9 +188,9 @@ def draw_annotated_tree(
             y_of[name] = t.get_position()[1]
             right = max(right, inv.transform((t.get_window_extent().x1, 0))[0])
     x0 = ax.get_xlim()[0]
-    step = (right - x0) * 0.06
+    step = (right - x0) * 0.095
     w = step * 0.8
-    x = right + step * 0.9
+    x = right + step * 1.8
     for header, part in columns:
         by_label = dict(zip(ds.labels, part.assign))
         for name, y in y_of.items():
@@ -200,7 +209,7 @@ def draw_annotated_tree(
             header,
             ha="center",
             va="top",
-            fontsize=8,
+            fontsize=10,
             clip_on=False,
         )
         x += step
@@ -212,8 +221,8 @@ def draw_annotated_tree(
     ax.set_yticks([])
     for side in ("top", "right", "left", "bottom"):
         ax.spines[side].set_visible(False)
-    _group_legend(ax, loc="upper left")
-    note = "H* / KM* / DB*: best hierarchical / K-means / DBSCAN; H3 / KM3: K=3.\nSquare colours are cluster ids within each column (not taxonomic groups); grey = noise."
-    fig.text(0.5, 0.01, note, ha="center", fontsize=7)
-    fig.tight_layout(rect=(0, 0.07, 1, 1))
+    _group_legend(ax, fontsize=9, loc="upper left")
+    note = "H* / KM* / DB*: best hierarchical / K-means / DBSCAN; H3 / KM3: K=3.\nSquare colours = cluster ids per column (not taxa); grey = noise."
+    fig.text(0.5, 0.01, note, ha="center", fontsize=10.5)
+    fig.tight_layout(rect=(0, 0.1, 1, 1))
     return _save(fig, out)

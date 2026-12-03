@@ -32,7 +32,8 @@ def test_csv_roundtrip(tmp_path, dataset):
     X = kmer_frequencies(dataset.seqs)
     path = tmp_path / "sub" / "f.csv"
     write_features_csv(dataset.labels, X, path)
-    rows = list(csv.reader(path.open()))
+    with path.open() as f:
+        rows = list(csv.reader(f))
     assert rows[0] == ["label", *KMERS]
     assert len(rows) == 13 and all(len(r) == 65 for r in rows)
     assert rows[1][0] == "Homo_sapiens"
