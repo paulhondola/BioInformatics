@@ -1,8 +1,8 @@
 [project]
 name = "clustering"
 version = "0.1.0"
-description = "Add your description here"
-readme = "README.md"
+description = "Clustering + phylogenetics assignment (Lab 05): TP53 CDS 3-mer clustering vs NJ tree"
+readme = "README.txt"
 authors = [
     { name = "Paul Hondola", email = "paulhondola@gmail.com" }
 ]
@@ -11,6 +11,8 @@ dependencies = [
     "numpy>=2.0",
     "scikit-learn>=1.5",
     "matplotlib>=3.9",
+    "biopython>=1.84",
+    "scipy>=1.13",
 ]
 
 [dependency-groups]
@@ -20,7 +22,10 @@ dev = [
 ]
 
 [project.scripts]
-clustering = "clustering:main"
+clustering = "clustering.__main__:main"
+
+[tool.uv.build-backend]
+module-name = "clustering"
 
 [build-system]
 requires = ["uv_build>=0.13.7,<0.14.0"]
