@@ -30,7 +30,7 @@ def test_notes_numbers_match_pipeline(dataset):
     # ponytail: 4 decimals (stricter than .2f) — the notes quote the pipeline's 4-decimal output
     for p in [*hier, *km, *parts]:
         assert f"{p.silhouette:.4f}" in NOTES, p.param
-    for p in parts:
+    for p in [*hier, *km, db_best]:
         assert f"{compare('x', dataset.labels, p, dataset.tree).ari:.4f}" in NOTES
     lo, hi = eps_window(db_best, X)
     assert f"{lo:.4f}" in NOTES and f"{hi:.4f}" in NOTES
