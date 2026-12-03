@@ -63,4 +63,11 @@ def test_real_dbscan_best(dataset):
     lo, hi = eps_window(b, X)
     assert b.n_clusters == 2 and b.silhouette == pytest.approx(0.41, abs=0.01)
     assert b.assign[dataset.labels.index("Gallus_gallus")] == -1
-    assert hi is not None and hi - lo < 0.005  # narrow window, discussed in notes
+    assert hi == pytest.approx(0.0440, abs=1e-4)
+    assert hi - lo < 0.005  # narrow window, discussed in notes
+
+
+def test_eps_window_skips_candidates_with_same_partition():
+    X = np.array([[0.0], [1.0], [3.0], [10.0], [11.0]])  # candidates 1,2,3,7,8,...
+    p = next(q for q in dbscan_sweep(X, (2,)) if q.eps == 2.0)
+    assert eps_window(p, X) == (2.0, 7.0)  # eps=3 gives the same partition

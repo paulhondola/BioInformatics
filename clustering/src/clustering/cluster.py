@@ -125,10 +125,14 @@ def best(parts: list[Partition]) -> Partition | None:
 
 
 def eps_window(p: Partition, X: np.ndarray) -> tuple[float, float | None]:
-    """(eps, next larger candidate eps) - the range over which this DBSCAN result is stable."""
+    """[eps, hi): hi = first larger candidate eps whose partition differs (None if none does)."""
     cands = eps_candidates(X)
-    i = bisect_right(cands, p.eps)
-    return p.eps, (cands[i] if i < len(cands) else None)
+    D = squareform(pdist(X))
+    for eps in cands[bisect_right(cands, p.eps) :]:
+        raw = DBSCAN(eps=eps, min_samples=p.min_samples, metric="precomputed")
+        if relabel(raw.fit_predict(D).tolist()) != p.assign:
+            return p.eps, eps
+    return p.eps, None
 
 
 def by_k(parts: list[Partition], k: int) -> Partition:

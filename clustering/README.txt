@@ -1,5 +1,5 @@
 Lab 05 — Clustering + phylogenetics (Paul Hondola). Python 3.12+; deps: numpy, scikit-learn, scipy, biopython, matplotlib; pytest for tests; pdflatex only for --pdf.
-1. Full pipeline (offline, prints every number in notes.pdf): uv sync && uv run clustering
+1. Full pipeline (offline; prints the tables quoted in notes.pdf, the few extra facts there are recomputed with the package's functions): uv sync && uv run clustering
 2. Compile notes.pdf and build the ZIP: uv run clustering --pdf --zip
 3. Tests (no network, no pdflatex): uv run pytest -v
 Outputs in results/: kmer_freqs_paulhondola.csv, silhouette_paulhondola.csv (every K / eps setting), clusters_paulhondola.csv, comparison_paulhondola.csv (ARI + monophyly vs tree),

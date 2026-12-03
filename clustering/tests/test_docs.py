@@ -33,7 +33,7 @@ def test_notes_numbers_match_pipeline(dataset):
     for p in [*hier, *km, db_best]:
         assert f"{compare('x', dataset.labels, p, dataset.tree).ari:.4f}" in NOTES
     lo, hi = eps_window(db_best, X)
-    assert f"{lo:.4f}" in NOTES and f"{hi:.4f}" in NOTES
+    assert f"[{lo:.4f}, {hi:.4f})" in NOTES
 
 
 def test_notes_name_reused_files():
