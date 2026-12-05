@@ -1,0 +1,6 @@
+partition,param,n_clusters,silhouette,ari_vs_tree,monophyletic,clusters
+hier_best,K=2,2,0.5033,-0.1096,0/1,Hsa+Ptr+Mml+Mmu+Rno+Cfa+Bta+Ssc+Xtr+Dre+Ola|Gga
+kmeans_best,K=2,2,0.5033,-0.1096,0/1,Hsa+Ptr+Mml+Mmu+Rno+Cfa+Bta+Ssc+Xtr+Dre+Ola|Gga
+dbscan_best,"eps=0.04190,min_samples=2",2,0.4089,0.7136,1/2,Hsa+Ptr+Mml+Mmu+Rno+Cfa+Bta+Ssc+Xtr|Dre+Ola|noise:Gga
+hier_k3,K=3,3,0.3748,0.7302,1/2,Hsa+Ptr+Mml+Mmu+Rno+Cfa+Bta+Ssc+Xtr|Gga|Dre+Ola
+kmeans_k3,K=3,3,0.3497,0.9086,1/2,Hsa+Ptr+Mml+Mmu+Rno+Cfa+Bta+Ssc|Gga|Xtr+Dre+Ola

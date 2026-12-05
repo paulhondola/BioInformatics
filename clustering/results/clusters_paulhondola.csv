@@ -1,0 +1,13 @@
+label,group,hier_best,kmeans_best,dbscan_best,hier_k3,kmeans_k3
+Homo_sapiens,Primates,0,0,0,0,0
+Pan_troglodytes,Primates,0,0,0,0,0
+Macaca_mulatta,Primates,0,0,0,0,0
+Mus_musculus,Rodents,0,0,0,0,0
+Rattus_norvegicus,Rodents,0,0,0,0,0
+Canis_lupus_familiaris,Laurasiatheria,0,0,0,0,0
+Bos_taurus,Laurasiatheria,0,0,0,0,0
+Sus_scrofa,Laurasiatheria,0,0,0,0,0
+Gallus_gallus,Bird,1,1,-1,1,1
+Xenopus_tropicalis,Amphibian,0,0,0,0,2
+Danio_rerio,Fish,0,0,1,2,2
+Oryzias_latipes,Fish,0,0,1,2,2
