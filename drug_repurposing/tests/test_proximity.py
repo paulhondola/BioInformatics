@@ -68,3 +68,30 @@ def test_real_data_all_reachable(hetero, disease_genes):
     r = proximity_ranking(hetero, disease_genes)
     assert len(r) == 72 and all(p.status == "ok" for p in r)
     assert [p.mean_distance for p in r] == sorted(p.mean_distance for p in r)
+
+
+def test_no_drug_reaches_disease_genes_raises():
+    g = add_ppi(build_bipartite(TOY), [*PPI, ("x", "y")])
+    with pytest.raises(ValueError, match="no drug reaches"):
+        proximity_ranking(g, ["x"])
+
+
+def test_rwr_ignores_duplicate_restart_nodes(toy):
+    assert rwr_scores(toy, ["g1", "g1"]) == rwr_scores(toy, ["g1"])
+
+
+@pytest.mark.parametrize("nodes", [["nope"], []])
+def test_rwr_rejects_bad_restart_nodes(toy, nodes):
+    with pytest.raises(ValueError, match="restart nodes"):
+        rwr_scores(toy, nodes)
+
+
+def test_rwr_reports_non_convergence(toy):
+    with pytest.raises(RuntimeError, match="converge"):
+        rwr_scores(toy, ["g1"], tol=0)
+
+
+def test_top_k_keeps_drugs_tied_at_the_cut(toy):
+    prox = proximity_ranking(toy, ["g3"])  # D1 and D2 share rank 1
+    rwr = [("D2", 0.5, 1), ("D1", 0.4, 2), ("D3", 0.0, 3)]
+    assert compare_rankings(prox, rwr, k=1)["top_k_overlap"] == 1

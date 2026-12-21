@@ -45,3 +45,10 @@ def test_ppi_self_loop_rejected(tmp_path):
     p.write_text("protein_a,protein_b\nA,A\n")
     with pytest.raises(ValueError):
         load_ppi(p)
+
+
+def test_extra_column_rejected(tmp_path):
+    p = tmp_path / "x.csv"
+    p.write_text("drug,gene\nA,G1,G2\n")
+    with pytest.raises(ValueError, match="extra field"):
+        load_drug_gene(p)

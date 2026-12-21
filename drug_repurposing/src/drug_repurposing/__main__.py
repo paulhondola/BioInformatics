@@ -114,6 +114,9 @@ def main(argv: list[str] | None = None) -> int:
         "--zip", action="store_true", help=f"build drug_repurposing_{HANDLE}.zip"
     )
     args = ap.parse_args(argv)
+    default_results = (PROJECT_ROOT / "results").resolve()
+    if (args.pdf or args.zip) and args.results_dir.resolve() != default_results:
+        ap.error("--pdf and --zip read results/; drop --results-dir")
     out: Path = args.results_dir
     out.mkdir(parents=True, exist_ok=True)
     sfx = f"_{HANDLE}"

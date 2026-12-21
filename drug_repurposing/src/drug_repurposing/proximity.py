@@ -37,6 +37,8 @@ def proximity_ranking(g: nx.Graph, disease_genes: list[str]) -> list[Proximity]:
     drugs = _drugs(g)
     dist = {x: nx.single_source_shortest_path_length(g, x) for x in disease_genes}
     finite = [dist[x][d] for x in disease_genes for d in drugs if d in dist[x]]
+    if not finite:
+        raise ValueError(f"no drug reaches any disease gene: {disease_genes}")
     penalty = max(finite) + 1
     raw = []
     for d in drugs:
@@ -68,6 +70,9 @@ def rwr_scores(
         raise ValueError("RWR needs a graph without isolated nodes")
     w = a / deg[:, None]  # row-stochastic; p_{t+1} = (1-r) W^T p_t + r p0
     p0 = np.zeros(len(nodes))
+    restart_nodes = list(dict.fromkeys(restart_nodes))
+    if not restart_nodes or any(n not in idx for n in restart_nodes):
+        raise ValueError(f"restart nodes empty or not in the graph: {restart_nodes}")
     for n in restart_nodes:
         p0[idx[n]] = 1.0 / len(restart_nodes)
     p = p0.copy()
@@ -77,6 +82,8 @@ def rwr_scores(
             p = nxt
             break
         p = nxt
+    else:
+        raise RuntimeError("RWR did not converge in 10000 iterations")
     return {n: float(p[idx[n]]) for n in nodes}
 
 
@@ -98,11 +105,14 @@ def rwr_ranking(
 def compare_rankings(
     prox: list[Proximity], rwr: list[tuple[str, float, int]], k: int = 5
 ) -> dict[str, float]:
-    """Spearman correlation of proximity distance vs. RWR score (negated, so +1 = same order) and top-k overlap."""
+    """Spearman correlation of proximity distance vs. RWR score (negated, so +1 = same order) and top-k overlap.
+
+    Top-k is by rank, so drugs tied at the cut are all included.
+    """
     p = {r.drug: r.mean_distance for r in prox}
     w = {d: s for d, s, _ in rwr}
     drugs = sorted(p)
     rho = float(spearmanr([-p[d] for d in drugs], [w[d] for d in drugs]).statistic)
-    top_p = {r.drug for r in prox[:k]}
-    top_w = {d for d, _, _ in rwr[:k]}
+    top_p = {r.drug for r in prox if r.rank <= k}
+    top_w = {d for d, _, rank in rwr if rank <= k}
     return {"spearman": rho, "top_k_overlap": len(top_p & top_w)}

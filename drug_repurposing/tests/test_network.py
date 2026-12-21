@@ -1,3 +1,9 @@
+import os
+import subprocess
+import sys
+
+import pytest
+
 from drug_repurposing.network import (
     add_ppi,
     build_bipartite,
@@ -41,3 +47,29 @@ def test_add_ppi_leaves_input_untouched():
     h = add_ppi(b, [("g1", "g4"), ("g4", "gX")])
     assert h.has_edge("g1", "g4") and h.nodes["gX"]["bipartite"] == "gene"
     assert not b.has_edge("g1", "g4")
+
+
+def test_node_order_independent_of_hash_seed():
+    # node order seeds spring_layout, so it decides what the figure looks like
+    code = (
+        "from drug_repurposing.data import DATA, load_drug_gene\n"
+        "from drug_repurposing.network import build_bipartite\n"
+        "d = load_drug_gene(DATA / 'drug_gene_paulhondola.csv')\n"
+        "print(list(build_bipartite(d)))\n"
+    )
+    outputs = {
+        subprocess.run(
+            [sys.executable, "-c", code],
+            env={**os.environ, "PYTHONHASHSEED": seed},
+            capture_output=True,
+            text=True,
+            check=True,
+        ).stdout
+        for seed in ("1", "2")
+    }
+    assert len(outputs) == 1
+
+
+def test_add_ppi_rejects_protein_named_like_a_drug():
+    with pytest.raises(ValueError, match="drug"):
+        add_ppi(build_bipartite(TOY), [("g1", "A")])

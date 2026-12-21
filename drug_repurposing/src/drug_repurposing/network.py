@@ -12,7 +12,8 @@ def build_bipartite(drug2genes: dict[str, set[str]]) -> nx.Graph:
     g = nx.Graph()
     for drug, genes in drug2genes.items():
         g.add_node(drug, bipartite="drug")
-        for gene in genes:
+        # sorted: set order changes per process and would move the figure's layout
+        for gene in sorted(genes):
             g.add_node(gene, bipartite="gene")
             g.add_edge(drug, gene)
     return g
@@ -53,5 +54,7 @@ def add_ppi(bipartite: nx.Graph, ppi: list[tuple[str, str]]) -> nx.Graph:
         for n in (a, b):
             if n not in g:
                 g.add_node(n, bipartite="gene")
+            elif g.nodes[n]["bipartite"] == "drug":
+                raise ValueError(f"PPI protein {n!r} has the same id as a drug")
         g.add_edge(a, b)
     return g

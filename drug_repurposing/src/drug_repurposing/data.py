@@ -19,8 +19,9 @@ def _rows(path: Path, columns: list[str]) -> list[dict[str, str]]:
                 f"{path.name}: expected columns {columns}, got {reader.fieldnames}"
             )
         rows = list(reader)
-    if not rows or any(not v for r in rows for v in r.values()):
-        raise ValueError(f"{path.name}: empty table or empty field")
+    # DictReader puts surplus fields under the None key and fills missing ones with None
+    if not rows or any(None in r or not all(r.values()) for r in rows):
+        raise ValueError(f"{path.name}: empty table, empty field or extra field")
     return rows
 
 

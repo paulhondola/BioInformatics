@@ -2,8 +2,8 @@ import re
 
 import pytest
 
-from drug_repurposing.data import PROJECT_ROOT
-from drug_repurposing.network import similarity_edges
+from drug_repurposing.data import DATA, PROJECT_ROOT, load_known, load_pathways
+from drug_repurposing.network import build_bipartite, similarity_edges
 from drug_repurposing.proximity import compare_rankings, proximity_ranking, rwr_ranking
 
 REPORT = (PROJECT_ROOT / "src/drug_repurposing/report.tex").read_text(encoding="utf-8")
@@ -21,9 +21,15 @@ def test_report_numbers_match_pipeline(hetero, disease_genes, drug2genes):
     assert f"{cmp['spearman']:.4f}" in REPORT
     assert f"\\textbf{{{cmp['top_k_overlap']}/5}}" in REPORT
     rwr_rank = {d: r for d, _, r in rwr}
+    pathways = load_pathways(DATA / "drugs.csv", "drug_id")
+    known = load_known(DATA / "associations.csv", "D03")
     for p in prox[:10]:
-        row = f"{p.rank} & {p.drug} & {p.mean_distance:.4f} & {p.n_targets} &"
-        assert row in REPORT and f"{rwr_rank[p.drug]} \\\\" in REPORT, p.drug
+        row = (
+            f"{p.rank} & {p.drug} & {p.mean_distance:.4f} & {p.n_targets} & "
+            f"{'+'.join(sorted(pathways[p.drug]))} & "
+            f"{'da' if p.drug in known else ''} & {rwr_rank[p.drug]} \\\\"
+        )
+        assert row in REPORT, row
     assert f"{len(similarity_edges(drug2genes))} de muchii" in REPORT
     r015 = next(p for p in prox if p.drug == "R015")
     assert (
@@ -42,3 +48,9 @@ def test_report_pdf_at_most_three_pages():
     if not pdf.is_file():
         pytest.skip("report not built yet")
     assert 1 <= len(re.findall(rb"/Type\s*/Page[^s]", pdf.read_bytes())) <= 3
+
+
+def test_report_justifies_ppi_edges(disease_genes, drug2genes):
+    prox = proximity_ranking(build_bipartite(drug2genes), disease_genes)
+    missing = sum(p.n_unreachable > 0 for p in prox)
+    assert f"{missing} din cele {len(prox)} de medicamente" in REPORT

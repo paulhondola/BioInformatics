@@ -50,3 +50,11 @@ def test_zip_contents(tmp_path):
         "src/drug_repurposing/__main__.py",
     } <= names
     assert not any("__pycache__" in n or n.endswith(".DS_Store") for n in names)
+
+
+@pytest.mark.parametrize("flag", ["--pdf", "--zip"])
+def test_custom_results_dir_rejected_with_pdf_or_zip(tmp_path, flag):
+    # both read the default results/, so they would ship stale files
+    with pytest.raises(SystemExit):
+        main(["--results-dir", str(tmp_path), flag])
+    assert not list(tmp_path.iterdir())
