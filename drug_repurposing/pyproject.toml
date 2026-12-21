@@ -1,0 +1,31 @@
+[project]
+name = "drug-repurposing"
+version = "0.1.0"
+description = "Drug repurposing assignment (Lab 09): drug-gene network, Jaccard similarity, disease proximity, RWR"
+readme = "README.txt"
+authors = [
+    { name = "Paul Hondola", email = "paulhondola@gmail.com" }
+]
+requires-python = ">=3.12"
+dependencies = [
+    "networkx>=3.3",
+    "numpy>=2.0",
+    "scipy>=1.13",
+    "matplotlib>=3.9",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=8.0",
+    "ruff>=0.17.3",
+]
+
+[project.scripts]
+drug-repurposing = "drug_repurposing.__main__:main"
+
+[tool.uv.build-backend]
+module-name = "drug_repurposing"
+
+[build-system]
+requires = ["uv_build>=0.13.7,<0.14.0"]
+build-backend = "uv_build"

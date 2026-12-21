@@ -11,7 +11,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        project: [sequence_alignment, fastq_and_ngs, phylogenetics, clustering, gene_coexpression_networks, machine_learning]
+        project: [sequence_alignment, fastq_and_ngs, phylogenetics, clustering, drug_repurposing, gene_coexpression_networks, machine_learning]
     defaults:
       run:
         working-directory: ${{ matrix.project }}

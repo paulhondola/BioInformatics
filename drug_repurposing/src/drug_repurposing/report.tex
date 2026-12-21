@@ -1,0 +1,85 @@
+\pdfobjcompresslevel=0
+\documentclass[10pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath}
+\usepackage[margin=1.6cm,top=1.4cm,bottom=1.4cm]{geometry}
+\usepackage{booktabs}
+\usepackage{graphicx}
+
+\providecommand{\rocomma}[1]{{\ooalign{\null#1\crcr\hidewidth\raise-.31ex\hbox{\scriptsize,}\hidewidth}}}
+\DeclareUnicodeCharacter{0218}{\rocomma{S}}
+\DeclareUnicodeCharacter{0219}{\rocomma{s}}
+\DeclareUnicodeCharacter{021A}{\rocomma{T}}
+\DeclareUnicodeCharacter{021B}{\rocomma{t}}
+\DeclareUnicodeCharacter{2013}{--}
+\DeclareUnicodeCharacter{2014}{---}
+\DeclareUnicodeCharacter{2192}{$\to$}
+
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{3pt}
+\setlength{\tabcolsep}{4pt}
+
+\newcommand{\taskheading}[1]{\vspace{4pt}{\normalsize\bfseries #1}\par\vspace{1pt}}
+
+\begin{document}
+\small
+
+{\large\bfseries Lab 09 — Drug repurposing prin rețele drug–gene (boala D03) \hfill Paul Hondola}\par\vspace{2pt}
+\hrule\vspace{2pt}
+
+\taskheading{1. Metodologie}
+\textbf{Date.} Setul simulat din Lab 9 (\texttt{bioinf-y4-lab}); fișierele \texttt{drug\_gene\_<handle>.csv} și \texttt{disease\_genes\_<handle>.txt} nu au fost furnizate, deci le-am derivat: perechile medicament–țintă din \texttt{targets.csv} și genele bolii \texttt{D03} (\texttt{P03\_02}, \texttt{P03\_04}, \texttt{P03\_06}) din \texttt{modules.csv}. Pe lângă ele: \texttt{interactions.csv} (181 interacțiuni proteină–proteină), \texttt{associations.csv} (asocieri \emph{known}) și adnotările de căi din \texttt{drugs.csv}/\texttt{diseases.csv}. Datele sunt \textbf{simulate}: identificatorii nu corespund unor medicamente sau gene reale.
+
+\textbf{Task 1 — rețea bipartită.} 72 de medicamente (layer 1), 99 de gene (layer 2), 164 de muchii; 4 medicamente au o țintă, 44 au două și 24 au trei (\texttt{drug\_summary\_paulhondola.csv}).
+
+\textbf{Task 2 — layer de similaritate.} Similaritate Jaccard $J(A,B)=|A\cap B|/|A\cup B|$ între seturile de ținte, pentru toate cele 2\,556 de perechi; se păstrează $J>0$: 89 de muchii, 9 medicamente izolate (\texttt{drug\_similarity\_paulhondola.csv}). Singura pereche cu $J=1$ este R045–R058 (aceleași ținte, \texttt{P10\_03} și \texttt{P10\_07}); urmează mai multe perechi cu $J=0.333$.
+
+\textbf{Task 3 — proximitate.} Distanțele se calculează în rețeaua drug–gene, nu în cea de similaritate. Pe graful strict bipartit cerut în enunț clasarea nu este utilizabilă: \texttt{P03\_04} se află într-o componentă de 5 noduri, iar 72 din cele 72 de medicamente nu ajung la cel puțin o genă a bolii. De aceea, ca abatere de la enunț, am adăugat cele 181 de muchii proteină–proteină (195 de noduri, 345 de muchii). Pentru fiecare medicament: media lungimilor celor mai scurte drumuri până la cele 3 gene ale bolii; distanță mai mică = proximitate mai mare. Drumurile pot trece și prin alte medicamente care împart o țintă. O genă fără drum ar primi distanța \emph{maximul finit}\,+\,1 și medicamentul ar fi marcat \texttt{unreachable\_penalty}; în acest set \textbf{niciun} medicament nu a avut nevoie de penalizare (componenta izolată de 2 proteine nu are medicamente). Egalitățile primesc același rang (ordinea din fișier: distanță, apoi ID).
+
+\textbf{Bonus — RWR.} Mers aleator cu revenire (probabilitate 0.15) uniform pe cele 3 gene ale bolii, pe același graf; scorul unui medicament este probabilitatea staționară (iterație de putere, toleranță $10^{-12}$). Comparație cu proximitatea: corelație Spearman între $-$distanță și scor, și suprapunerea top-5.
+
+\taskheading{2. Cele mai apropiate medicamente}
+\begin{minipage}[t]{0.56\textwidth}\vspace{0pt}
+\footnotesize
+\begin{tabular}{@{}rlrrllr@{}}
+\toprule
+Rang & Drug & Dist. medie & Ținte & Căi & Known & Rang RWR \\ \midrule
+1 & R014 & 1.6667 & 3 & C03+M03 & da & 1 \\
+2 & R005 & 2.0000 & 2 & C01+M07 &  & 6 \\
+2 & R013 & 2.0000 & 2 & C03+M03 & da & 5 \\
+4 & R012 & 2.3333 & 3 & M05 &  & 2 \\
+4 & R017 & 2.3333 & 2 & M03+M08 &  & 3 \\
+6 & R018 & 2.6667 & 3 & M07 &  & 9 \\
+6 & R033 & 2.6667 & 2 & M06 &  & 4 \\
+6 & R072 & 2.6667 & 3 & M08 &  & 7 \\
+9 & R001 & 3.0000 & 2 & C01+M01 &  & 10 \\
+10 & R016 & 3.3333 & 1 & C03+M07 &  & 8 \\
+\bottomrule
+\end{tabular}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.42\textwidth}\vspace{0pt}\raggedright
+Distanțele medii iau doar 16 valori distincte (multipli de $1/3$), deci multe egalități: 3 medicamente împart rangul 6 și 4 împart 69 (distanța 7). Boala D03 are căile C03+M03; \textbf{3 din top-5} împart cel puțin o cale cu ea (R014, R013, R017). \textbf{RWR} (top-5: R014, R012, R017, R033, R013) corelează cu proximitatea (Spearman \textbf{0.8589}) și are \textbf{4/5} medicamente comune cu top-5 proximitate.
+\end{minipage}
+
+\vspace{3pt}
+\begin{minipage}[t]{0.64\textwidth}\vspace{0pt}
+\centering
+\includegraphics[width=\textwidth]{../../results/network_drug_gene_paulhondola.png}\par
+{\scriptsize Fig.\ 1 (Task 4): rețeaua bipartită; albastru = medicamente, roșu = gene, dimensiunea = număr de vecini (la medicamente, numărul de gene țintă); contur negru = genele bolii D03.}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.33\textwidth}\vspace{0pt}\raggedright
+\textbf{Verificare cu catalogul.} Cele trei asocieri \emph{known} pentru D03 nu au fost folosite la clasare. Rang proximitate / rang RWR: R014 \textbf{1/1}, R013 \textbf{2/5}, R015 \textbf{39/66}. Deci 2 din 3 apar în top-5 la ambele metode, iar R015 este ratat.
+\end{minipage}
+
+\taskheading{3. Interpretare biologică}
+\textbf{R014} are ca țintă chiar gena bolii \texttt{P03\_06} și \texttt{P03\_03}, vecină cu \texttt{P03\_02} și \texttt{P03\_04}: atinge toate cele trei gene în 1--2 pași și are adnotările C03+M03 ale bolii, deci e candidatul cel mai solid. \textbf{R013} și \textbf{R005} au aceeași țintă relevantă, \texttt{P03\_03}, vecină cu \texttt{P03\_02}, \texttt{P03\_04} și \texttt{P03\_06} (drumuri de lungime 2). R013 e confirmat de catalog și de căi, dar \textbf{R005} are căi diferite (C01+M07): este un candidat doar pe topologie, deci o ipoteză de verificat (mecanism comun cu R013 prin \texttt{P03\_03}) și nu o concluzie. \textbf{R012} (țintește direct \texttt{P03\_02}) și \textbf{R017} (țintește direct \texttt{P03\_04}) urcă în RWR, care dă greutate mare unei ținte aflate chiar pe un nod de restart, dar R012 nu împarte nicio cale cu boala (M05). \textbf{R015} (known, C03+M03) are rang slab: țintele \texttt{P10\_03}/\texttt{P10\_05} sunt în alt modul și ajung la D03 abia în 5--6 pași (media 5.3333), prin nodul \texttt{HUB} sau prin alt medicament (R018): proximitatea de rețea pierde asocieri sprijinite doar de căi biologice comune.
+
+\taskheading{4. Limitări}
+\textbf{Date simulate:} niciun rezultat nu spune ceva despre medicamente reale; scopul este metoda. \textbf{Bias de adnotare:} genele bine studiate au multe interacțiuni, iar aici \texttt{HUB} (grad 12) scurtează artificial drumuri; nu am aplicat model nul cu potrivire după grad (z-score), deci distanțele mici pot reflecta gradul, nu specificitatea. Proximitatea favorizează medicamentele cu mai multe ținte (drumul cel mai scurt este minimul peste ținte), iar RWR are la rândul lui un bias de grad: probabilitatea staționară crește cu gradul nodului. \textbf{Incompletitudine:} catalogul are 3 asocieri \emph{known} pe boală; \emph{unlabeled} nu înseamnă negativ, deci recall-ul față de catalog subestimează valoarea reală a candidaților precum R005. \textbf{Topologie parțială:} 181 de interacțiuni pentru 123 de proteine, o componentă izolată de 2 proteine, drumuri care trec prin alte medicamente (ipoteză de polifarmacologie, nu mecanism), o singură boală (D03), distanțe cu doar 16 valori și deci clasare dependentă de regula de departajare. Orice candidat ar necesita validare experimentală sau în date clinice.
+
+\vspace{2pt}
+{\scriptsize Implementare asistată de Claude (Anthropic); cifrele din raport sunt reproduse de \texttt{uv run drug-repurposing} și verificate prin teste (\texttt{tests/test\_docs.py}).}
+\end{document}
