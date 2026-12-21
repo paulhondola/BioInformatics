@@ -1,0 +1,140 @@
+\pdfobjcompresslevel=0
+\documentclass[10pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath}
+\usepackage[margin=1.2cm,top=1.0cm,bottom=1.0cm]{geometry}
+\usepackage{booktabs}
+\usepackage{graphicx}
+
+\providecommand{\rocomma}[1]{{\ooalign{\null#1\crcr\hidewidth\raise-.31ex\hbox{\scriptsize,}\hidewidth}}}
+\DeclareUnicodeCharacter{0218}{\rocomma{S}}
+\DeclareUnicodeCharacter{0219}{\rocomma{s}}
+\DeclareUnicodeCharacter{021A}{\rocomma{T}}
+\DeclareUnicodeCharacter{021B}{\rocomma{t}}
+\DeclareUnicodeCharacter{2013}{--}
+\DeclareUnicodeCharacter{2014}{---}
+
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{2pt}
+\setlength{\tabcolsep}{3pt}
+
+\newcommand{\taskheading}[1]{\vspace{3pt}{\normalsize\bfseries #1}\par\vspace{1pt}}
+
+\begin{document}
+\small
+
+{\large\bfseries Lab 06 — Rețele de co-expresie genică, vizualizare și diseasome \hfill Paul Hondola}\par\vspace{2pt}
+\hrule\vspace{2pt}
+
+\taskheading{1. Date și preprocesare}
+\textbf{Setul de date.} Enunțul cere dataset-ul \emph{TP53} din Lab 3, dar acela este un amplicon care conține doar \emph{TP53} (linia celulară MOLM13, leucemie acută mieloidă — LAM; studiul PRJNA1198040), iar o rețea de co-expresie cere multe gene măsurate în multe probe. L-am înlocuit cu \textbf{TCGA LAM} (cBioPortal, \texttt{laml\_tcga\_pan\_can\_atlas\_2018}): RNA-seq de la \textbf{173 de pacienți}, dintre care \textbf{14 cu mutație \emph{TP53}} (orice mutație raportată de studiu, inclusiv de \emph{splicing}) și 159 fără. Legătura cu Lab 3: aceeași boală și mutația \textbf{R248Q}, studiată în PRJNA1198040, prezentă în VCF-ul din Lab 3 (rs11540652) și la un pacient din acest set.
+\textbf{Preprocesare.} 20518 rânduri cu simbol $\to$ 16759 fără valori lipsă $\to$ 16755 gene unice; valorile negative (rămase din corecția de lot) devin 0; $\log_2(x+1)$; 14539 gene exprimate (valoare $\geq10$ la $\geq20\%$ dintre pacienți); \textbf{cele mai variabile 500}. \emph{TP53} nu intră în rețea: expresia lui variază puțin (locul 8372 după varianță), fiindcă în cancer este alterat mai ales prin mutație. De aceea îl leg de module prin \emph{statusul mutațional} (secțiunea 3).
+
+\taskheading{2. Rețea, module și gene hub}
+\begin{minipage}[t]{0.42\textwidth}\vspace{0pt}
+\footnotesize
+\begin{tabular}{@{}l c r r r r c@{}}
+\toprule
+rețea & prag & muchii & izol. & mod.\,$\geq$5 & max. & Q \\ \midrule
+$\rho$ & 0.5 & 4514 & 70 & 8 & 83 & 0.635 \\
+$\rho$ & \textbf{0.6} & \textbf{2523} & \textbf{188} & \textbf{11} & \textbf{74} & \textbf{0.608} \\
+$\rho$ & 0.7 & 1424 & 290 & 7 & 63 & 0.611 \\
+$\rho$ & 0.8 & 678 & 359 & 6 & 43 & 0.673 \\
+$|\rho|$ & 0.5 & 4937 & 68 & 8 & 129 & 0.623 \\
+$|\rho|$ & 0.6 & 2614 & 184 & 10 & 72 & 0.618 \\
+$|\rho|$ & 0.7 & 1453 & 289 & 7 & 63 & 0.623 \\
+$|\rho|$ & 0.8 & 681 & 358 & 6 & 43 & 0.675 \\
+\bottomrule
+\end{tabular}\par
+\scriptsize izol. = gene fără muchii; max. = cel mai mare modul; Q = modularitate.
+\end{minipage}\hfill
+\begin{minipage}[t]{0.56\textwidth}\vspace{0pt}\raggedright
+Corelație \textbf{Spearman} (pe ranguri, robustă la valori extreme), muchie dacă $\boldsymbol{\rho\geq0.6}$, cu ponderea $\rho$; \textbf{Louvain} ponderat (\texttt{seed=42}). Rezultă 312 gene conectate, 2523 de muchii și 24 de module, dintre care \textbf{11 au cel puțin 5 gene}. Pragul 0.6 este un compromis: la 0.7 rămân izolate 290 din 500 de gene, iar la 0.5 numărul de muchii aproape se dublează. Varianta cu $|\rho|$ schimbă puțin rezultatul (91 de perechi negative la 0.6), așa că am păstrat relațiile pozitive, mai ușor de interpretat.
+\textbf{Hub} = primele 5 gene din modul după suma ponderilor către genele din \emph{același} modul. Un hub este central în această rețea; asta nu dovedește că reglează celelalte gene.
+\end{minipage}
+
+\vspace{4pt}
+{\centering\includegraphics[width=\textwidth]{../../results/network_tp53_paulhondola.png}\par
+\footnotesize Rețeaua (NetworkX): culoare = modul, contur negru = hub, etichete = primele două hub-uri. Modulele sunt așezate separat pentru lizibilitate; distanța dintre ele nu are semnificație.\par}
+
+\textbf{Ce reprezintă modulele} (după genele componente): M0 monocite (\emph{CD14}, \emph{LYZ}, \emph{S100A8/9}); M1 celule imature (\emph{CD34}, \emph{BAALC}); M2 gene \emph{HOXA/HOXB} și \emph{MEIS1}; \textbf{M3 linia eritroidă} (hemoglobine); M4 stromă (colageni); M5 granule mieloide (\emph{MPO}, \emph{ELANE}); M7 cromozomul Y, adică sexul pacientului, nu boala; M8 neutrofile mature (\emph{LTF}, \emph{MMP8}); M9 bazofile/eozinofile (\emph{HDC}, \emph{EPX}). M6 și M10 nu au o identitate la fel de clară. Multe module reflectă deci \emph{tipul de celule} din probă, nu neapărat reglare în interiorul aceleiași celule.
+
+\newpage
+\taskheading{3. Modulele și mutația \emph{TP53}}
+\begin{minipage}[t]{0.47\textwidth}\vspace{0pt}
+\footnotesize
+\begin{tabular}{@{}l r l r r l@{}}
+\toprule
+modul & gene & hub principal & $\Delta$ & p & p ajustat \\ \midrule
+M0 & 74 & \emph{ARHGEF10L} & $0.02$ & 0.55 & 0.62 \\
+M1 & 42 & \emph{BAALC} & $1.15$ & 0.00041 & 0.0023 \\
+M2 & 37 & \emph{HOXA7} & $0.25$ & 0.58 & 0.62 \\
+\textbf{M3} & \textbf{34} & \textbf{\emph{SLC4A1}} & $1.17$ & \textbf{0.000015} & \textbf{0.00017} \\
+M4 & 32 & \emph{COL3A1} & $1.24$ & 0.0021 & 0.0076 \\
+M5 & 18 & \emph{MOSC1} & $-0.01$ & 0.62 & 0.62 \\
+M6 & 14 & \emph{ANO7} & $0.45$ & 0.23 & 0.32 \\
+M7 & 14 & \emph{CYorf15A} & $0.88$ & 0.009 & 0.02 \\
+M8 & 8 & \emph{LTF} & $0.91$ & 0.0036 & 0.0098 \\
+M9 & 6 & \emph{HDC} & $0.89$ & 0.014 & 0.026 \\
+M10 & 6 & \emph{S100P} & $0.80$ & 0.017 & 0.026 \\
+\bottomrule
+\end{tabular}\par
+\scriptsize $\Delta$ = diferența medianelor scorului (mutat $-$ nemutat), în deviații standard.
+\end{minipage}\hfill
+\begin{minipage}[t]{0.51\textwidth}\vspace{0pt}\raggedright
+Scorul unui modul la un pacient este \emph{eigengene}-ul: prima componentă principală a genelor standardizate. Am comparat pacienții cu și fără mutație \emph{TP53} (Mann–Whitney bilateral, corecție Benjamini–Hochberg pe cele 11 module). Interpretez modulul cu cel mai mic p ajustat, adică \textbf{M3} ($\Delta=1.17$, p ajustat $=0.00017$).
+
+\textbf{Verificare.} Subtipurile FAB M6 (eritroid) și M7 (megacariocitar) au firesc M3 ridicat, iar 4 dintre cei 14 pacienți cu mutație sunt M6/M7. Fără aceste subtipuri (10 vs.\ 158 de pacienți) diferența rămâne: p $=0.00096$. Subtipul explică deci doar o parte din ea. Este o \emph{asociere}, nu o dovadă că mutația \emph{TP53} activează modulul. Literatura merge în aceeași direcție: într-o serie de 41 de leucemii eritroide pure, toate aveau alterări bialelice \emph{TP53} [1].
+\end{minipage}
+
+\taskheading{4. Modulul ales: M3 (34 de gene)}
+\textbf{Hub-uri:} \emph{SLC4A1} (banda 3, schimbătorul de anioni al eritrocitului; suma ponderilor 17.00), \emph{ANK1} (ankirina, care leagă banda 3 de citoschelet; 17.00), \emph{AHSP} (proteina care stabilizează $\alpha$-globina; 16.52), \emph{RHAG} (glicoproteina asociată Rh; 16.33), \emph{CA1} (anhidraza carbonică; 16.28). Modulul mai conține globinele (\emph{HBA1/2}, \emph{HBB}, \emph{HBG1/2}), \emph{ALAS2} (sinteza hemului) și gene plachetare (\emph{PF4}, \emph{PPBP}, \emph{ITGB3}), consistent cu precursorul comun eritroid–megacariocitar. Este stabil: Louvain îl regăsește identic cu alte 10 valori \texttt{seed} (0–9).
+
+\textbf{Îmbogățire} (g:Profiler, GO:BP și KEGG, corecție g:SCS, prag 0.05):
+
+{\footnotesize
+\begin{tabular}{@{}l l l r r@{}}
+\toprule
+univers (\emph{background}) & termen & nume & p ajustat & gene \\ \midrule
+\textbf{500 gene variabile} & GO:0015669 & transport de gaze & $3.8\cdot10^{-3}$ & 6 din 6 \\
+ & GO:0015670 & transport de CO$_2$ & $3.8\cdot10^{-3}$ & 6 din 6 \\
+ & GO:0019755 & transport de compuși cu un carbon & $2.5\cdot10^{-2}$ & 6 din 7 \\ \midrule
+14539 gene exprimate & GO:0015670 & transport de CO$_2$ & $5.1\cdot10^{-10}$ & 6 din 9 \\
+ (13 termeni; exemple) & GO:0015671 & transport de oxigen & $3.7\cdot10^{-7}$ & 5 din 9 \\
+ & GO:0042744 & catabolismul peroxidului de hidrogen & $7.6\cdot10^{-5}$ & 5 din 22 \\
+ & KEGG:05144 & malarie & $1.5\cdot10^{-4}$ & 4 din 39 \\
+\bottomrule
+\end{tabular}\par}
+\vspace{2pt}
+Rezultatul principal este cel cu universul de 500 de gene, fiindcă doar dintre ele putea fi ales modulul: rămân 3 termeni, toți despre \textbf{transportul gazelor}, funcția de bază a eritrocitului. Universul larg dă 13 termeni, dar o parte din semnal vine din faptul că genele foarte variabile în LAM sunt oricum gene de tip celular.
+
+\taskheading{5. Reflecție: modulul într-un context de tip diseasome}
+În diseasome [2] nodurile sunt boli, iar două boli sunt legate dacă au o genă asociată comună. Muchiile au deci alt sens decât în rețeaua mea, unde leagă gene co-exprimate; modulul nu devine singur o hartă de boli, ci are nevoie de asocieri genă–boală din surse externe (aici NCBI Gene și MedlinePlus Genetics):
+
+{\footnotesize
+\begin{tabular}{@{}l l@{}}
+\toprule
+genă din M3 & boli asociate \\ \midrule
+\emph{SLC4A1} & sferocitoză ereditară, ovalocitoza din Asia de Sud-Est, acidoză tubulară renală distală \\
+\emph{ANK1} & sferocitoză ereditară \\
+\emph{HBB}; \emph{HBA1/2} & siclemie, $\beta$-talasemie; $\alpha$-talasemie \\
+\emph{ALAS2}; \emph{PKLR}; \emph{RHAG} & anemie sideroblastică legată de X; anemie hemolitică prin deficit de piruvat-kinază; anemie Rh-null \\
+\emph{KCNH2} & sindromul QT lung de tip 2 \\
+\bottomrule
+\end{tabular}\par}
+\vspace{2pt}
+\textbf{Muchii prin gene comune:} \emph{SLC4A1} leagă singură trei boli (trei muchii), inclusiv una \emph{renală} de două ale sângelui; \emph{HBB} leagă siclemia de $\beta$-talasemie; \emph{SLC4A1} și \emph{ANK1} duc la aceeași sferocitoză.
+\textbf{Legături prin modul:} anemia sideroblastică, deficitul de piruvat-kinază și talasemiile nu au nicio genă comună în tabel, dar genele lor sunt în același modul. Aceasta este ideea de \emph{modul de boală} din medicina rețelelor [3]: boli diferite pot perturba aceeași vecinătate funcțională, aici eritrocitul. LAM cu mutație \emph{TP53} s-ar lega de acest grup prin \emph{activitatea} modulului, nu printr-o genă mutată comună, deci printr-o muchie de alt tip și mai slabă ca dovadă.
+\textbf{Malaria} apare în KEGG doar cu universul larg, dar legătura este documentată independent: ovalocitoza prin \emph{SLC4A1} protejează de formele neurologice severe.
+\textbf{Precauții:} o genă comună nu înseamnă comorbiditate, care se verifică pe date clinice. \emph{KCNH2} arată riscul: prezența ei în modul nu înseamnă că aritmia ține de eritrocit.
+
+\taskheading{6. Limite}
+Doar 14 pacienți cu mutație; modulele, alegerea lui M3 și testul folosesc aceiași pacienți, deci rezultatul este exploratoriu; probe de țesut amestecat, deci co-expresia reflectă și proporția tipurilor de celule; 7 din 11 module au p ajustat sub 0.05, inclusiv cel al cromozomului Y, semn că grupurile diferă și prin alți factori (subtip, sex); pragul 0.6 și cele 500 de gene sunt alegeri; lipsește validarea pe o cohortă independentă.
+
+\vspace{3pt}\hrule\vspace{2pt}
+{\scriptsize [1] Reichard et al., \emph{Blood Cancer J.} 2022, doi:10.1038/s41408-022-00746-x. [2] Goh et al., The human disease network, \emph{PNAS} 2007, 104:8685. [3] Barabási et al., Network medicine, \emph{Nat.\ Rev.\ Genet.} 2011, 12:56. Date: TCGA, \emph{NEJM} 2013, 368:2059, prin cBioPortal; g:Profiler \texttt{e114\_eg62\_p19}.\par}
+
+\end{document}
