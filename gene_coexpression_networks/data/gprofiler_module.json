@@ -38,6 +38,7 @@
  "backgrounds": {
   "variable": {
    "size": 500,
+   "sha256": "70349d07ba6a434b478cecfbac6f3bd7eaa2bd93bc1b596fd21012a0efdb6a3a",
    "terms": [
     {
      "source": "GO:BP",
@@ -67,6 +68,7 @@
   },
   "expressed": {
    "size": 14539,
+   "sha256": "1f13cf9e7a7b1e0bc4490cc11f4ecec38d90c79014af234c3d4425d2ab32f837",
    "terms": [
     {
      "source": "GO:BP",

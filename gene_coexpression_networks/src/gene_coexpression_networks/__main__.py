@@ -14,13 +14,19 @@ import networkx as nx
 import pandas as pd
 
 from gene_coexpression_networks.data import (
+    EXPRESSION_CSV,
     HANDLE,
     PROJECT_ROOT,
+    STATUS_CSV,
     Dataset,
     load_dataset,
     refresh_dataset,
 )
-from gene_coexpression_networks.enrichment import load_enrichment, refresh_enrichment
+from gene_coexpression_networks.enrichment import (
+    ENRICHMENT_JSON,
+    load_enrichment,
+    refresh_enrichment,
+)
 from gene_coexpression_networks.network import (
     ISOLATED,
     MAIN_SIZE,
@@ -56,6 +62,11 @@ class Analysis:
     def chosen_genes(self) -> list[str]:
         return members(self.modules)[self.chosen]
 
+    @property
+    def backgrounds(self) -> dict[str, list[str]]:
+        """Gene universes for the enrichment test."""
+        return {"variable": list(self.log.index), "expressed": self.expressed}
+
 
 def analyse(ds: Dataset) -> Analysis:
     """Run the pipeline; the interpreted module is the one with the smallest TP53 p-value."""
@@ -67,6 +78,19 @@ def analyse(ds: Dataset) -> Analysis:
     tp53 = association(log, modules, ds.mutated, hubs)
     chosen = int(tp53.loc[tp53["P"].idxmin(), "Module"])
     return Analysis(log, expressed, corr, graph, modules, hubs, tp53, chosen)
+
+
+def refresh_all() -> None:
+    """Download all inputs, replacing the saved files only once every request has succeeded."""
+    with tempfile.TemporaryDirectory(dir=PROJECT_ROOT) as tmp:
+        targets = (EXPRESSION_CSV, STATUS_CSV, ENRICHMENT_JSON)
+        expression, status, enrichment = new = [Path(tmp) / t.name for t in targets]
+        refresh_dataset(expression, status)
+        ds = load_dataset(expression, status)
+        a = analyse(ds)
+        refresh_enrichment(a.chosen_genes, a.backgrounds, ds.entrez, enrichment)
+        for source, target in zip(new, targets):
+            source.replace(target)
 
 
 def _find_pdflatex() -> str:
@@ -157,19 +181,15 @@ def main(argv: list[str] | None = None) -> int:
     )
     args = ap.parse_args(argv)
     out: Path = args.results_dir
+    if (args.pdf or args.zip) and out.resolve() != PROJECT_ROOT / "results":
+        ap.error("--pdf and --zip use results/; run them without --results-dir")
     out.mkdir(parents=True, exist_ok=True)
 
     if args.refresh:
-        refresh_dataset()
+        refresh_all()
     ds = load_dataset()
     a = analyse(ds)
-    if args.refresh:
-        refresh_enrichment(
-            a.chosen_genes,
-            {"variable": list(a.log.index), "expressed": a.expressed},
-            ds.entrez,
-        )
-    enrichment = load_enrichment(a.chosen_genes)
+    enrichment = load_enrichment(a.chosen_genes, a.backgrounds)
     thresholds = threshold_table(a.corr)
 
     print(

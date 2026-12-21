@@ -92,7 +92,7 @@ def test_report_module_descriptions(analysis):
 
 
 def test_report_enrichment(analysis):
-    table = load_enrichment(analysis.chosen_genes)
+    table = load_enrichment(analysis.chosen_genes, analysis.backgrounds)
     counts = table["Background"].value_counts()
     assert f"rămân {counts['variable']} termeni" in PLAIN
     assert f"({counts['expressed']} termeni; exemple)" in PLAIN
