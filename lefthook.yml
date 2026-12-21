@@ -61,6 +61,20 @@ pre-commit:
                 - name: pytest
                   root: clustering/
                   run: uv run pytest -q
+          - name: gene_coexpression_networks
+            group:
+              jobs:
+                - name: ruff check --fix
+                  root: gene_coexpression_networks/
+                  run: uv run ruff check --fix .
+                  stage_fixed: true
+                - name: ruff format
+                  root: gene_coexpression_networks/
+                  run: uv run ruff format .
+                  stage_fixed: true
+                - name: pytest
+                  root: gene_coexpression_networks/
+                  run: uv run pytest -q
           - name: machine_learning
             group:
               jobs:
