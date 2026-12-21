@@ -1,0 +1,179 @@
+{
+ "genes": [
+  "ADD2",
+  "AHSP",
+  "ALAS2",
+  "ALDH1A1",
+  "ANK1",
+  "BEND4",
+  "CA1",
+  "CDC42BPA",
+  "CYYR1",
+  "DSG2",
+  "FAM178B",
+  "GPR173",
+  "HBA1",
+  "HBA2",
+  "HBB",
+  "HBG1",
+  "HBG2",
+  "ITGB3",
+  "KCNH2",
+  "KEL",
+  "MYCT1",
+  "MYL4",
+  "NFIA",
+  "PAWR",
+  "PBX1",
+  "PF4",
+  "PKLR",
+  "PLSCR4",
+  "PPBP",
+  "RHAG",
+  "SELENBP1",
+  "SLC4A1",
+  "THBS1",
+  "TMEM56"
+ ],
+ "backgrounds": {
+  "variable": {
+   "size": 500,
+   "terms": [
+    {
+     "source": "GO:BP",
+     "native": "GO:0015669",
+     "name": "gas transport",
+     "p_value": 0.0037899298475623654,
+     "intersection_size": 6,
+     "term_size": 6
+    },
+    {
+     "source": "GO:BP",
+     "native": "GO:0015670",
+     "name": "carbon dioxide transport",
+     "p_value": 0.0037899298475623654,
+     "intersection_size": 6,
+     "term_size": 6
+    },
+    {
+     "source": "GO:BP",
+     "native": "GO:0019755",
+     "name": "one-carbon compound transport",
+     "p_value": 0.025203033486289717,
+     "intersection_size": 6,
+     "term_size": 7
+    }
+   ]
+  },
+  "expressed": {
+   "size": 14539,
+   "terms": [
+    {
+     "source": "GO:BP",
+     "native": "GO:0015670",
+     "name": "carbon dioxide transport",
+     "p_value": 5.06354662037332e-10,
+     "intersection_size": 6,
+     "term_size": 9
+    },
+    {
+     "source": "GO:BP",
+     "native": "GO:0015669",
+     "name": "gas transport",
+     "p_value": 5.541576815695001e-09,
+     "intersection_size": 6,
+     "term_size": 12
+    },
+    {
+     "source": "GO:BP",
+     "native": "GO:0019755",
+     "name": "one-carbon compound transport",
+     "p_value": 5.541576815695001e-09,
+     "intersection_size": 6,
+     "term_size": 12
+    },
+    {
+     "source": "GO:BP",
+     "native": "GO:0015671",
+     "name": "oxygen transport",
+     "p_value": 3.6961285178212503e-07,
+     "intersection_size": 5,
+     "term_size": 9
+    },
+    {
+     "source": "GO:BP",
+     "native": "GO:0042744",
+     "name": "hydrogen peroxide catabolic process",
+     "p_value": 7.554968251525918e-05,
+     "intersection_size": 5,
+     "term_size": 22
+    },
+    {
+     "source": "KEGG",
+     "native": "KEGG:05144",
+     "name": "Malaria",
+     "p_value": 0.0001461774859262959,
+     "intersection_size": 4,
+     "term_size": 39
+    },
+    {
+     "source": "GO:BP",
+     "native": "GO:0042743",
+     "name": "hydrogen peroxide metabolic process",
+     "p_value": 0.0012188519693528384,
+     "intersection_size": 5,
+     "term_size": 37
+    },
+    {
+     "source": "KEGG",
+     "native": "KEGG:05143",
+     "name": "African trypanosomiasis",
+     "p_value": 0.002153576202936922,
+     "intersection_size": 3,
+     "term_size": 26
+    },
+    {
+     "source": "GO:BP",
+     "native": "GO:1990748",
+     "name": "cellular detoxification",
+     "p_value": 0.005128476963795871,
+     "intersection_size": 6,
+     "term_size": 97
+    },
+    {
+     "source": "GO:BP",
+     "native": "GO:0030185",
+     "name": "nitric oxide transport",
+     "p_value": 0.006327658612891861,
+     "intersection_size": 3,
+     "term_size": 5
+    },
+    {
+     "source": "GO:BP",
+     "native": "GO:0097237",
+     "name": "cellular response to toxic substance",
+     "p_value": 0.007345219359391853,
+     "intersection_size": 6,
+     "term_size": 103
+    },
+    {
+     "source": "GO:BP",
+     "native": "GO:0098754",
+     "name": "detoxification",
+     "p_value": 0.013445881501825602,
+     "intersection_size": 6,
+     "term_size": 114
+    },
+    {
+     "source": "KEGG",
+     "native": "KEGG:04820",
+     "name": "Cytoskeleton in muscle cells",
+     "p_value": 0.045718882543468176,
+     "intersection_size": 4,
+     "term_size": 168
+    }
+   ]
+  }
+ },
+ "version": "e114_eg62_p19_9dc92ac8"
+}
