@@ -1,0 +1,159 @@
+\pdfobjcompresslevel=0
+\documentclass[10pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath}
+\usepackage[margin=1.5cm,top=1.3cm,bottom=1.3cm]{geometry}
+\usepackage{booktabs}
+\usepackage{graphicx}
+
+\providecommand{\rocomma}[1]{{\ooalign{\null#1\crcr\hidewidth\raise-.31ex\hbox{\scriptsize,}\hidewidth}}}
+\DeclareUnicodeCharacter{0218}{\rocomma{S}}
+\DeclareUnicodeCharacter{0219}{\rocomma{s}}
+\DeclareUnicodeCharacter{021A}{\rocomma{T}}
+\DeclareUnicodeCharacter{021B}{\rocomma{t}}
+\DeclareUnicodeCharacter{2013}{--}
+\DeclareUnicodeCharacter{2014}{---}
+
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt}
+\setlength{\tabcolsep}{3pt}
+
+\newcommand{\taskheading}[1]{\vspace{3pt}{\normalsize\bfseries #1}\par\vspace{1pt}}
+
+\begin{document}
+\sloppy
+
+{\large\bfseries Lab 08 — Machine Learning pe date de expresie genică \hfill Paul Hondola}\par\vspace{2pt}
+\hrule\vspace{2pt}
+
+\taskheading{1. Introducere}
+\textbf{Date.} \texttt{data/expression\_matrix\_paulhondola.csv}: 480 de probe RNA-seq reale (\emph{bulk}) din GTEx v8, câte 80 din șase țesuturi — ficat, cortex cerebral, stomac, intestin subțire (ileon terminal), colon transvers și colon sigmoid — și cele 75 de gene ale căii KEGG \emph{p53 signaling} (hsa04115). X = $\log_2(\mathrm{TPM}+1)$; y = țesutul, codificat cu \texttt{LabelEncoder}. Etichetele vin din disecție, nu din expresie, deci clasificarea nu este circulară.
+
+\textbf{Donatori.} În GTEx același donator poate da mai multe țesuturi. Am ales 480 de donatori diferiți, ca nicio persoană să nu apară și în antrenare, și în test.
+\textbf{Obiective:} (1) putem recunoaște țesutul doar din genele căii p53? (2) regăsesc metodele nesupravegheate aceeași structură? (3) ajută pseudo-etichetele când lipsesc etichete?
+
+\textbf{Evaluare.} Livrabilele folosesc o împărțire stratificată fixă: 360 de probe de antrenare și 120 de test (20 pe țesut). Pe 120 de probe scorul depinde mult de împărțire, așa că toate comparațiile între modele sunt repetate pe 20 de împărțiri aleatoare. Metrica este macro-F1 (media F1 pe clase).
+
+\taskheading{2. Supervised ML — Random Forest și Logistic Regression (opțional)}
+\begin{minipage}[t]{0.60\textwidth}\vspace{0pt}
+\includegraphics[width=\linewidth]{../../results/confusion_rf_paulhondola.png}\par
+\footnotesize Matricele de confuzie pe aceleași 120 de probe de test.
+\end{minipage}\hfill
+\begin{minipage}[t]{0.38\textwidth}\vspace{0pt}
+\footnotesize
+\begin{tabular}{@{}l c c@{}}
+\toprule
+macro-F1 & RF & LogReg \\ \midrule
+împărțirea fixă & 0.887 & 0.931 \\
+20 de împărțiri: medie & 0.884 & 0.895 \\
+\quad abatere standard & 0.034 & 0.028 \\
+\quad minim–maxim & 0.823–0.927 & 0.847–0.927 \\
+\bottomrule
+\end{tabular}\par\vspace{4pt}
+\raggedright
+RF: 200 de arbori. LogReg: \texttt{StandardScaler} + regresie logistică într-un \emph{pipeline}, cu scalarea învățată doar pe antrenare. Rapoartele complete: \texttt{results/classification\_report\_paulhondola.txt}.
+\end{minipage}
+
+\textbf{Unde greșește RF?} Ficatul și cortexul sunt recunoscute perfect. Toate cele 14 erori sunt în tubul digestiv: 9 între cele două porțiuni de colon, 3 de la intestin subțire la colon sigmoid și 2 la stomac. LogReg are 8 erori, dintre care 5 tot între cele două porțiuni de colon. Este de așteptat: colonul transvers și cel sigmoid sunt același organ, cu tipuri celulare comune, deci diferă mai ales prin proporția dintre mucoasă și mușchi din probă (secțiunea 5).
+
+\textbf{Liniar vs.\ non-liniar.} Pe împărțirea fixă LogReg pare clar mai bună, dar pe 20 de împărțiri câștigă în 12 și pierde în 8, cu o diferență medie de doar $+0.010$ (între $-0.034$ și $+0.056$). Concluzia corectă este că modelele sunt comparabile. Un model liniar este suficient, probabil pentru că țesuturile diferă prin deplasări aproape aditive ale nivelului multor gene, pe care o combinație ponderată le însumează direct. RF poate prinde praguri și interacțiuni, dar aici acestea nu aduc un avantaj vizibil.
+
+{\raggedright\textbf{Cele mai importante gene (RF):} \emph{CCND2} (0.058), \emph{CASP8} (0.048), \emph{STEAP3} (0.047), \emph{ADGRB1} (0.044), \emph{RPRM} (0.037). Importanța este împărțită între multe gene: niciuna nu domină. Lista completă este în \texttt{results/feature\_importance\_paulhondola.csv}.\par}
+
+\newpage
+\taskheading{3. Unsupervised ML — PCA și KMeans}
+\begin{minipage}[t]{0.60\textwidth}\vspace{0pt}
+\includegraphics[width=\linewidth]{../../results/sup_vs_unsup_scatter_paulhondola.png}\par
+\footnotesize Aceleași probe în planul PC1–PC2, colorate după țesutul real și după clusterele KMeans.
+\end{minipage}\hfill
+\begin{minipage}[t]{0.38\textwidth}\vspace{0pt}
+\footnotesize
+\begin{tabular}{@{}l c c c@{}}
+\toprule
+KMeans & K=2 & K=3 & K=4 \\ \midrule
+Silhouette & 0.271 & 0.321 & 0.263 \\
+ARI vs.\ țesut & 0.239 & 0.328 & 0.436 \\
+\bottomrule
+\end{tabular}\par\vspace{5pt}
+\begin{tabular}{@{}l r r r@{}}
+\toprule
+Țesut $\times$ cluster (K=3) & C0 & C1 & C2 \\ \midrule
+Cortex cerebral & 0 & 80 & 0 \\
+Colon sigmoid & 76 & 0 & 4 \\
+Colon transvers & 79 & 0 & 1 \\
+Ficat & 1 & 0 & 79 \\
+Intestin subțire & 79 & 0 & 1 \\
+Stomac & 51 & 0 & 29 \\
+\bottomrule
+\end{tabular}\par\vspace{4pt}
+\raggedright
+KMeans rulează pe toate cele 75 de gene standardizate, nu pe planul PCA. Crosstab pentru K=2, 3 și 4: \texttt{results/cluster\_crosstab\_paulhondola.csv}.
+\end{minipage}
+
+\textbf{Se recuperează structura de clase?} Parțial. La K=3 (Silhouette maxim) apar cortexul, ficatul și un grup digestiv; cele patru țesuturi digestive nu se separă. La K=4 grupul digestiv se împarte în două, dar nu după organ: 51 de probe de colon transvers merg cu 65 de intestin subțire, iar 28 rămân cu 70 de colon sigmoid. Clasificatoarele separă aceste țesuturi mult mai bine, deci informația există în date, dar nu este direcția principală de variație.
+
+\textbf{Probe în clusterul „greșit”.} Cazul clar este stomacul: 29 din 80 de probe ajung în clusterul ficatului. Față de celelalte probe de stomac, ele au expresia medie mai mică în 70 din cele 75 de gene. Pe PC1 ele se deplasează astfel spre ficat, care are și el, în medie, valori mai mici decât stomacul la 58 din 75 de gene. Este deci o asemănare a nivelului general de expresie, nu o identitate hepatică: în setul de test RF nu confundă nicio probă de stomac cu ficatul. O ipoteză este proporția diferită de mucoasă și mușchi sau calitatea ARN-ului; nu o putem verifica doar cu aceste 75 de gene.
+
+\textbf{Bonus — fără cele 10 gene cu varianță mică} (\emph{TP53AIP1, TP73, MDM2, RCHY1, SIAH1, BCL2L1, CCNE2, CDKN2A, CASP9, RRM2B}).
+\begin{center}
+\includegraphics[width=0.85\textwidth]{../../results/pca_low_variance_paulhondola.png}
+\end{center}
+Vizual, cele două grafice sunt aproape identice. Varianța explicată crește ușor (PC1 37.0\% $\to$ 38.5\%, PC2 18.1\% $\to$ 18.7\%), iar Silhouette al țesuturilor reale în planul PC1–PC2 trece de la 0.168 la 0.178. Vizibilitatea clusterelor devine deci doar marginal mai bună. O explicație posibilă: după standardizare fiecare genă are aceeași pondere, așa că genele puțin variabile adaugă relativ mult zgomot; sunt însă numai 10 din 75, iar suprapunerea țesuturilor digestive nu vine de la ele.
+
+\newpage
+\taskheading{4. Semi-Supervised — pseudo-etichete}
+Am ascuns 30\% sau 50\% din etichetele de \emph{antrenare} (stratificat), am antrenat RF pe restul, am prezis etichetele ascunse și am reantrenat pe setul complet. Testul nu participă la niciun pas.
+
+{\footnotesize\centering
+\begin{tabular}{@{}l c c c c c@{}}
+\toprule
+ & \multicolumn{2}{c}{împărțirea fixă} & \multicolumn{3}{c}{20 de împărțiri: medie (abatere standard), minim–maxim} \\
+etichete ascunse & doar etichetate & + pseudo & doar etichetate & + pseudo & pseudo-etichete corecte \\ \midrule
+30\% (108 din 360) & 0.911 & 0.894 & 0.873 (0.032), 0.810–0.935 & 0.871 (0.037), 0.785–0.919 & 0.880 (0.025), 0.815–0.917 \\
+50\% (180 din 360) & 0.901 & 0.888 & 0.860 (0.030), 0.801–0.903 & 0.861 (0.033), 0.814–0.918 & 0.870 (0.023), 0.839–0.928 \\
+0\% (toate reale) & \multicolumn{2}{c}{0.887} & \multicolumn{2}{c}{0.884 (0.034)} & — \\
+\bottomrule
+\end{tabular}\par}
+
+\textbf{Crește sau scade performanța?} Pe împărțirea fixă scade, deși 84.3\%, respectiv 85.0\% dintre pseudo-etichete sunt corecte. Aceeași împărțire arată însă și de ce un singur rezultat înșală: modelul cu mai puține etichete iese acolo peste cel cu toate etichetele reale. Pe 20 de împărțiri nu se vede un efect consecvent: cu 30\% ascunse pseudo-etichetarea câștigă în 12 și pierde în 8 (diferență medie $-0.002$, între $-0.049$ și $+0.035$); cu 50\% câștigă în 9 și pierde în 11 ($+0.001$, între $-0.032$ și $+0.044$).
+
+\textbf{De ce nu ajută aici?} Modelul învață din propriile predicții, deci primește puțină informație nouă, iar erorile se pot consolida; cum RF greșește în tubul digestiv, probabil tot acolo greșesc și pseudo-etichetele. În plus, etichetele nu sunt factorul limitant: chiar cu jumătate din ele, media scade doar de la 0.884 la 0.860.
+
+\textbf{De ce ajută, în general, în bioinformatică?} Datele moleculare sunt multe și publice, dar etichetele (diagnostic, subtip tumoral, adnotare manuală) sunt scumpe, lente sau lipsesc. Pseudo-etichetarea folosește și probele neetichetate, ceea ce poate ajuta când etichetele sunt foarte puține, clasele sunt bine separate și se păstrează doar predicțiile sigure.
+
+\taskheading{5. Interpretare biologică}
+\begin{minipage}[t]{0.52\textwidth}\vspace{0pt}
+\footnotesize
+\begin{tabular}{@{}l r r r r r r@{}}
+\toprule
+TPM median & cortex & c.\ sigm. & c.\ transv. & ficat & int.\ subț. & stomac \\ \midrule
+\emph{CCND2} & 27.1 & 70.8 & 52.3 & 1.2 & 43.2 & 10.7 \\
+\emph{CASP8} & 0.7 & 3.4 & 6.4 & 3.0 & 16.4 & 4.3 \\
+\emph{STEAP3} & 1.6 & 3.3 & 10.8 & 130.9 & 6.4 & 29.2 \\
+\emph{ADGRB1} & 66.7 & 1.6 & 1.4 & 0.2 & 2.2 & 1.3 \\
+\emph{RPRM} & 9.9 & 21.7 & 5.2 & 0.0 & 0.2 & 10.6 \\ \midrule
+\emph{SFN} & 0.9 & 1.5 & 64.7 & 1.1 & 39.4 & 30.5 \\
+\bottomrule
+\end{tabular}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.46\textwidth}\vspace{0pt}\raggedright
+Genele importante sunt cele cu nivel foarte diferit între țesuturi. \emph{ADGRB1} (BAI1, receptor de adeziune exprimat mai ales în creier) marchează cortexul. \emph{STEAP3} (reductază implicată în metabolismul fierului) marchează ficatul, unde \emph{CCND2} (ciclina D2) aproape lipsește. \emph{RPRM} separă colonul și stomacul de ficat și de intestinul subțire.
+\end{minipage}
+
+\emph{CASP8} (caspaza inițiatoare a apoptozei) este maximă în ileonul terminal. O ipoteză este țesutul limfoid bogat al ileonului (plăcile Peyer). \emph{SFN} (stratifina, genă epitelială) sugerează de ce colonul se confundă: mediana este 64.7 în colonul transvers și 1.5 în cel sigmoid, ceea ce corespunde unor probe cu mucoasă, respectiv dominate de stratul muscular. O probă de colon transvers cu puțină mucoasă va arăta deci ca una de colon sigmoid.
+
+\textbf{Ce nu arată rezultatul.} Genele sunt ținte sau reglatori ai p53, dar importanța lor aici înseamnă doar că ajută la separarea țesuturilor. Nu dovedește activitate p53 diferită, un rol cauzal sau o legătură cu boala: \emph{ADGRB1} este important pentru că este exprimat în creier, nu pentru că p53 ar fi activ acolo.
+
+\taskheading{6. Limitări}
+\textbf{Bias de selecție:} panelul este ales după cale, nu după specificitatea de țesut; alte gene ar separa probabil mai bine țesuturile digestive. Probele GTEx sunt recoltate în mare parte post-mortem, iar timpul până la recoltare și calitatea ARN-ului pot diferi între țesuturi.
+
+\textbf{Probe puține:} 80 pe țesut, 20 în test, deci o singură eroare schimbă recall-ul unei clase cu 5 puncte procentuale. Cele 20 de împărțiri refolosesc aceleași probe, așa că intervalele descriu stabilitatea, nu un test statistic și nici performanța pe altă cohortă.
+
+\textbf{Variabilitate biologică:} probele \emph{bulk} amestecă tipuri celulare, iar compoziția lor se confundă cu reglarea genică. Vârsta, sexul și lotul tehnic nu au fost modelate.
+
+\textbf{Model:} importanța RF se împarte între gene corelate, deci ordinea exactă nu trebuie supra-interpretată. Hiperparametrii nu au fost optimizați.
+
+\end{document}

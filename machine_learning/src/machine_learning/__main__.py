@@ -11,6 +11,8 @@ import tempfile
 import zipfile
 from pathlib import Path
 
+import numpy as np
+
 from machine_learning.data import (
     HANDLE,
     PROJECT_ROOT,
@@ -27,7 +29,12 @@ from machine_learning.models import (
     random_forest,
     repeated_splits,
 )
-from machine_learning.plot import draw_confusions, draw_low_variance, draw_scatter
+from machine_learning.plot import (
+    SHORT,
+    draw_confusions,
+    draw_low_variance,
+    draw_scatter,
+)
 from machine_learning.unsupervised import cluster, crosstab, drop_low_variance, project
 
 REPORT = f"report_lab08_{HANDLE}.pdf"
@@ -163,6 +170,13 @@ def main(argv: list[str] | None = None) -> int:
     )
     print("\nTop 10 genes: " + ", ".join(f"{g} {v:.3f}" for g, v in importance[:10]))
 
+    print("Median TPM of the top 5 genes and of SFN (an epithelial gene):")
+    print(f"{'':<9}" + "".join(f"{SHORT[c]:>14}" for c in ds.classes))
+    for gene in [*(g for g, _ in importance[:5]), "SFN"]:
+        tpm = 2 ** ds.X[:, ds.genes.index(gene)] - 1
+        medians = [np.median(tpm[ds.labels == c]) for c in ds.classes]
+        print(f"{gene:<9}" + "".join(f"{m:>14.1f}" for m in medians))
+
     before = project(ds.X, ds.y)
     clusterings = cluster(ds.X, ds.y)
     header, table = crosstab(ds.labels, clusterings)
@@ -173,6 +187,20 @@ def main(argv: list[str] | None = None) -> int:
         print(f"K={c.k}: Silhouette {c.silhouette:.3f}, ARI vs tissue {c.ari:.3f}")
     for row in [header, *table]:
         print(f"{row[0]:<31}" + "".join(f"{v:>7}" for v in row[1:]))
+
+    # K=3 splits the stomach samples; describe the ones that share the liver's cluster
+    k3 = clusterings[1].assign
+    with_liver = k3 == np.bincount(k3[ds.labels == "Liver"]).argmax()
+    stomach = ds.labels == "Stomach"
+    lower = ds.X[stomach & with_liver].mean(0) < ds.X[stomach & ~with_liver].mean(0)
+    print(
+        f"{(stomach & with_liver).sum()} stomach samples share the liver's K=3 cluster; "
+        f"their mean is below the other stomach samples in {lower.sum()} of {len(lower)} genes"
+    )
+    liver = ds.X[ds.labels == "Liver"].mean(0) < ds.X[stomach].mean(0)
+    print(
+        f"Liver mean is below the stomach mean in {liver.sum()} of {len(liver)} genes"
+    )
 
     X_less, _, dropped = drop_low_variance(ds.X, ds.genes)
     after = project(X_less, ds.y)
