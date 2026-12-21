@@ -1,0 +1,31 @@
+[project]
+name = "machine-learning"
+version = "0.1.0"
+description = "Machine learning assignment (Lab 08): classifying GTEx tissues from p53-pathway expression"
+readme = "README.txt"
+authors = [
+    { name = "Paul Hondola", email = "paulhondola@gmail.com" }
+]
+requires-python = ">=3.12"
+dependencies = [
+    "numpy>=2.0",
+    "scikit-learn>=1.5",
+    "matplotlib>=3.9",
+    "joblib>=1.4",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=8.0",
+    "ruff>=0.17.3",
+]
+
+[project.scripts]
+machine-learning = "machine_learning.__main__:main"
+
+[tool.uv.build-backend]
+module-name = "machine_learning"
+
+[build-system]
+requires = ["uv_build>=0.13.7,<0.14.0"]
+build-backend = "uv_build"

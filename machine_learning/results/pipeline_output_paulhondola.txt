@@ -1,0 +1,76 @@
+480 samples x 75 genes, 6 tissues; 360 train / 120 test
+
+=== Random Forest ===
+                                precision    recall  f1-score   support
+
+                  Brain_Cortex      1.000     1.000     1.000        20
+                 Colon_Sigmoid      0.630     0.850     0.723        20
+              Colon_Transverse      0.824     0.700     0.757        20
+                         Liver      1.000     1.000     1.000        20
+Small_Intestine_Terminal_Ileum      0.944     0.850     0.895        20
+                       Stomach      1.000     0.900     0.947        20
+
+                      accuracy                          0.883       120
+                     macro avg      0.900     0.883     0.887       120
+                  weighted avg      0.900     0.883     0.887       120
+
+=== Logistic Regression ===
+                                precision    recall  f1-score   support
+
+                  Brain_Cortex      1.000     1.000     1.000        20
+                 Colon_Sigmoid      0.875     0.700     0.778        20
+              Colon_Transverse      0.826     0.950     0.884        20
+                         Liver      1.000     1.000     1.000        20
+Small_Intestine_Terminal_Ileum      0.909     1.000     0.952        20
+                       Stomach      1.000     0.950     0.974        20
+
+                      accuracy                          0.933       120
+                     macro avg      0.935     0.933     0.931       120
+                  weighted avg      0.935     0.933     0.931       120
+
+Macro-F1: RF 0.887, LogReg 0.931
+
+Top 10 genes: CCND2 0.058, CASP8 0.048, STEAP3 0.047, ADGRB1 0.044, RPRM 0.037, CD82 0.032, BCL2 0.032, SERPINB5 0.029, CCND3 0.029, PERP 0.027
+Median TPM of the top 5 genes and of SFN (an epithelial gene):
+           Brain cortex   Colon sigm. Colon transv.         Liver    Small int.       Stomach
+CCND2              27.1          70.8          52.3           1.2          43.2          10.7
+CASP8               0.7           3.4           6.4           3.0          16.4           4.3
+STEAP3              1.6           3.3          10.8         130.9           6.4          29.2
+ADGRB1             66.7           1.6           1.4           0.2           2.2           1.3
+RPRM                9.9          21.7           5.2           0.0           0.2          10.6
+SFN                 0.9           1.5          64.7           1.1          39.4          30.5
+
+KMeans on z-scored genes
+K=2: Silhouette 0.271, ARI vs tissue 0.239
+K=3: Silhouette 0.321, ARI vs tissue 0.328
+K=4: Silhouette 0.263, ARI vs tissue 0.436
+Label                            K2_C0  K2_C1  K3_C0  K3_C1  K3_C2  K4_C0  K4_C1  K4_C2  K4_C3
+Brain_Cortex                         0     80      0     80      0      0      0     79      1
+Colon_Sigmoid                       76      4     76      0      4      4      6      0     70
+Colon_Transverse                    79      1     79      0      1      1     51      0     28
+Liver                                2     78      1      0     79     79      1      0      0
+Small_Intestine_Terminal_Ileum      79      1     79      0      1      1     65      0     14
+Stomach                             51     29     51      0     29     29     23      0     28
+29 stomach samples share the liver's K=3 cluster; their mean is below the other stomach samples in 70 of 75 genes
+Liver mean is below the stomach mean in 58 of 75 genes
+
+Dropped low-variance genes: TP53AIP1, TP73, MDM2, RCHY1, SIAH1, BCL2L1, CCNE2, CDKN2A, CASP9, RRM2B
+PCA before: PC1 37.0%, PC2 18.1%, tissue Silhouette in the plane 0.168
+PCA after: PC1 38.5%, PC2 18.7%, tissue Silhouette in the plane 0.178
+
+Pseudo-labels on the fixed split (macro-F1)
+30% hidden: 252 labelled only 0.911, with 108 pseudo-labels 0.894 (84.3% of them correct), all true labels 0.887
+50% hidden: 180 labelled only 0.901, with 180 pseudo-labels 0.888 (85.0% of them correct), all true labels 0.887
+
+20 random splits: mean (SD) min-max
+rf         0.884 (0.034) 0.823-0.927
+logreg     0.895 (0.028) 0.847-0.927
+base_30    0.873 (0.032) 0.810-0.935
+pseudo_30  0.871 (0.037) 0.785-0.919
+acc_30     0.880 (0.025) 0.815-0.917
+base_50    0.860 (0.030) 0.801-0.903
+pseudo_50  0.861 (0.033) 0.814-0.918
+acc_50     0.870 (0.023) 0.839-0.928
+logreg vs rf: better in 12, worse in 8; difference +0.010 (-0.034 to +0.056)
+pseudo_30 vs base_30: better in 12, worse in 8; difference -0.002 (-0.049 to +0.035)
+pseudo_50 vs base_50: better in 9, worse in 11; difference +0.001 (-0.032 to +0.044)

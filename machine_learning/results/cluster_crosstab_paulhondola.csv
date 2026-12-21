@@ -1,0 +1,7 @@
+Label,K2_C0,K2_C1,K3_C0,K3_C1,K3_C2,K4_C0,K4_C1,K4_C2,K4_C3
+Brain_Cortex,0,80,0,80,0,0,0,79,1
+Colon_Sigmoid,76,4,76,0,4,4,6,0,70
+Colon_Transverse,79,1,79,0,1,1,51,0,28
+Liver,2,78,1,0,79,79,1,0,0
+Small_Intestine_Terminal_Ileum,79,1,79,0,1,1,65,0,14
+Stomach,51,29,51,0,29,29,23,0,28
