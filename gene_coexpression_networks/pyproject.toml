@@ -1,0 +1,32 @@
+[project]
+name = "gene-coexpression-networks"
+version = "0.1.0"
+description = "Gene co-expression networks assignment (Lab 06): TCGA AML modules, hubs and TP53 mutation status"
+readme = "README.txt"
+authors = [
+    { name = "Paul Hondola", email = "paulhondola@gmail.com" }
+]
+requires-python = ">=3.12"
+dependencies = [
+    "matplotlib>=3.9",
+    "networkx>=3.3",
+    "numpy>=2.0",
+    "pandas>=2.2",
+    "scipy>=1.13",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=8.0",
+    "ruff>=0.17.3",
+]
+
+[project.scripts]
+gene-coexpression-networks = "gene_coexpression_networks.__main__:main"
+
+[tool.uv.build-backend]
+module-name = "gene_coexpression_networks"
+
+[build-system]
+requires = ["uv_build>=0.13.7,<0.14.0"]
+build-backend = "uv_build"
