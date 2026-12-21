@@ -1,0 +1,17 @@
+Background,Source,Term,Name,AdjustedP,Overlap,TermSize
+variable,GO:BP,GO:0015669,gas transport,0.00378993,6,6
+variable,GO:BP,GO:0015670,carbon dioxide transport,0.00378993,6,6
+variable,GO:BP,GO:0019755,one-carbon compound transport,0.025203,6,7
+expressed,GO:BP,GO:0015670,carbon dioxide transport,5.06355e-10,6,9
+expressed,GO:BP,GO:0015669,gas transport,5.54158e-09,6,12
+expressed,GO:BP,GO:0019755,one-carbon compound transport,5.54158e-09,6,12
+expressed,GO:BP,GO:0015671,oxygen transport,3.69613e-07,5,9
+expressed,GO:BP,GO:0042744,hydrogen peroxide catabolic process,7.55497e-05,5,22
+expressed,KEGG,KEGG:05144,Malaria,0.000146177,4,39
+expressed,GO:BP,GO:0042743,hydrogen peroxide metabolic process,0.00121885,5,37
+expressed,KEGG,KEGG:05143,African trypanosomiasis,0.00215358,3,26
+expressed,GO:BP,GO:1990748,cellular detoxification,0.00512848,6,97
+expressed,GO:BP,GO:0030185,nitric oxide transport,0.00632766,3,5
+expressed,GO:BP,GO:0097237,cellular response to toxic substance,0.00734522,6,103
+expressed,GO:BP,GO:0098754,detoxification,0.0134459,6,114
+expressed,KEGG,KEGG:04820,Cytoskeleton in muscle cells,0.0457189,4,168
