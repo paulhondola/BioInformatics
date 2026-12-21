@@ -1,4 +1,5 @@
 import csv
+import re
 import zipfile
 
 import pytest
@@ -14,7 +15,12 @@ OUTPUTS = {
     "sup_vs_unsup_scatter_paulhondola.png",
     "pca_low_variance_paulhondola.png",
     "repeated_splits_paulhondola.csv",
+    "pipeline_output_paulhondola.txt",
 }
+
+
+def numbers(text):
+    return [float(n) for n in re.findall(r"(?<![\w.])\d+(?:\.\d+)?(?![\w.])", text)]
 
 
 def test_writes_every_output(run):
@@ -34,12 +40,39 @@ def test_repeated_csv_has_20_splits(run):
         assert [int(r["seed"]) for r in csv.DictReader(f)] == list(range(20))
 
 
-def test_committed_results_are_current(run):
-    # classification report and crosstab hold counts and 3-decimal scores: stable across platforms
-    for name in OUTPUTS:
-        if name.endswith(".txt") or "crosstab" in name:
-            committed = PROJECT_ROOT / "results" / name
-            assert committed.read_text() == (run[0] / name).read_text(), name
+# Random Forest scores differ slightly between arm64 and x86 (probably ties between equally
+# good splits), which can move one or two test samples. So a fresh run must be close to the committed files,
+# not identical; the report quotes the committed ones.
+@pytest.mark.parametrize(
+    ("name", "tol"),
+    [
+        ("classification_report_paulhondola.txt", 0.06),
+        ("cluster_crosstab_paulhondola.csv", 2),
+        ("repeated_splits_paulhondola.csv", 0.04),
+    ],
+)
+def test_committed_results_are_close(run, name, tol):
+    committed = numbers((PROJECT_ROOT / "results" / name).read_text())
+    assert len(committed) > 30
+    assert numbers((run[0] / name).read_text()) == pytest.approx(committed, abs=tol)
+
+
+def test_committed_importance_is_close(run):
+    def importance(folder):
+        with open(folder / "feature_importance_paulhondola.csv") as f:
+            return {r["Gene"]: float(r["Importance"]) for r in csv.DictReader(f)}
+
+    committed = importance(PROJECT_ROOT / "results")
+    assert importance(run[0]) == pytest.approx(committed, abs=0.01)
+
+
+def test_committed_means_are_close(run):
+    def means(folder):
+        with open(folder / "repeated_splits_paulhondola.csv") as f:
+            rows = [{k: float(v) for k, v in r.items()} for r in csv.DictReader(f)]
+        return {k: summary(rows, k)[0] for k in rows[0]}
+
+    assert means(run[0]) == pytest.approx(means(PROJECT_ROOT / "results"), abs=0.005)
 
 
 def test_summary_and_wins():

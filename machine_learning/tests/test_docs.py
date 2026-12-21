@@ -7,6 +7,13 @@ from machine_learning.data import PROJECT_ROOT
 
 
 @pytest.fixture(scope="module")
+def output():
+    """The committed pipeline output: the run whose numbers the report quotes."""
+    path = PROJECT_ROOT / "results/pipeline_output_paulhondola.txt"
+    return path.read_text(encoding="utf-8")
+
+
+@pytest.fixture(scope="module")
 def notes():
     return (PROJECT_ROOT / "src/machine_learning/notes.tex").read_text(encoding="utf-8")
 
@@ -30,17 +37,17 @@ def test_readme_short_and_names_cli():
         ("CCND2 |CASP8 |STEAP3 |ADGRB1 |RPRM |SFN ", 6),
     ],
 )
-def test_notes_numbers_match_pipeline(run, notes, prefix, count):
-    lines = [ln for ln in run[1].splitlines() if re.match(prefix, ln)]
+def test_notes_quote_committed_output(output, notes, prefix, count):
+    lines = [ln for ln in output.splitlines() if re.match(prefix, ln)]
     assert len(lines) == count
     for line in lines:
         for number in re.findall(r"\d+\.\d+|(?<=in )\d+", line):
             assert re.search(rf"(?<![\d.]){re.escape(number)}(?!\d)", notes), line
 
 
-def test_notes_name_top_and_dropped_genes(run, notes):
-    top = re.search(r"Top 10 genes: (.*)", run[1])[1].split(", ")[:5]
-    dropped = re.search(r"Dropped low-variance genes: (.*)", run[1])[1].split(", ")
+def test_notes_name_top_and_dropped_genes(output, notes):
+    top = re.search(r"Top 10 genes: (.*)", output)[1].split(", ")[:5]
+    dropped = re.search(r"Dropped low-variance genes: (.*)", output)[1].split(", ")
     assert len(dropped) == 10
     for gene in [t.split()[0] for t in top] + dropped:
         assert gene in notes

@@ -145,9 +145,15 @@ def main(argv: list[str] | None = None) -> int:
     out.mkdir(parents=True, exist_ok=True)
     sfx = f"_{HANDLE}"
 
+    log: list[str] = []
+
+    def say(text: str) -> None:
+        print(text)
+        log.append(text)
+
     ds = load_dataset()
     train, test = split(ds.y)
-    print(
+    say(
         f"{len(ds.y)} samples x {len(ds.genes)} genes, {len(ds.classes)} tissues; "
         f"{len(train)} train / {len(test)} test"
     )
@@ -158,7 +164,7 @@ def main(argv: list[str] | None = None) -> int:
         f"=== {name} ===\n{ev.report}"
         for name, ev in (("Random Forest", rf), ("Logistic Regression", lr))
     )
-    print(f"\n{report}\nMacro-F1: RF {rf.macro_f1:.3f}, LogReg {lr.macro_f1:.3f}")
+    say(f"\n{report}\nMacro-F1: RF {rf.macro_f1:.3f}, LogReg {lr.macro_f1:.3f}")
     (out / f"classification_report{sfx}.txt").write_text(report, encoding="utf-8")
     draw_confusions(rf, lr, ds.classes, out / f"confusion_rf{sfx}.png")
 
@@ -168,54 +174,52 @@ def main(argv: list[str] | None = None) -> int:
         ["Gene", "Importance"],
         [[g, f"{v:.6f}"] for g, v in importance],
     )
-    print("\nTop 10 genes: " + ", ".join(f"{g} {v:.3f}" for g, v in importance[:10]))
+    say("\nTop 10 genes: " + ", ".join(f"{g} {v:.3f}" for g, v in importance[:10]))
 
-    print("Median TPM of the top 5 genes and of SFN (an epithelial gene):")
-    print(f"{'':<9}" + "".join(f"{SHORT[c]:>14}" for c in ds.classes))
+    say("Median TPM of the top 5 genes and of SFN (an epithelial gene):")
+    say(f"{'':<9}" + "".join(f"{SHORT[c]:>14}" for c in ds.classes))
     for gene in [*(g for g, _ in importance[:5]), "SFN"]:
         tpm = 2 ** ds.X[:, ds.genes.index(gene)] - 1
         medians = [np.median(tpm[ds.labels == c]) for c in ds.classes]
-        print(f"{gene:<9}" + "".join(f"{m:>14.1f}" for m in medians))
+        say(f"{gene:<9}" + "".join(f"{m:>14.1f}" for m in medians))
 
     before = project(ds.X, ds.y)
     clusterings = cluster(ds.X, ds.y)
     header, table = crosstab(ds.labels, clusterings)
     _write_csv(out / f"cluster_crosstab{sfx}.csv", header, table)
     draw_scatter(before, ds.labels, clusterings, out / f"sup_vs_unsup_scatter{sfx}.png")
-    print("\nKMeans on z-scored genes")
+    say("\nKMeans on z-scored genes")
     for c in clusterings:
-        print(f"K={c.k}: Silhouette {c.silhouette:.3f}, ARI vs tissue {c.ari:.3f}")
+        say(f"K={c.k}: Silhouette {c.silhouette:.3f}, ARI vs tissue {c.ari:.3f}")
     for row in [header, *table]:
-        print(f"{row[0]:<31}" + "".join(f"{v:>7}" for v in row[1:]))
+        say(f"{row[0]:<31}" + "".join(f"{v:>7}" for v in row[1:]))
 
     # K=3 splits the stomach samples; describe the ones that share the liver's cluster
     k3 = clusterings[1].assign
     with_liver = k3 == np.bincount(k3[ds.labels == "Liver"]).argmax()
     stomach = ds.labels == "Stomach"
     lower = ds.X[stomach & with_liver].mean(0) < ds.X[stomach & ~with_liver].mean(0)
-    print(
+    say(
         f"{(stomach & with_liver).sum()} stomach samples share the liver's K=3 cluster; "
         f"their mean is below the other stomach samples in {lower.sum()} of {len(lower)} genes"
     )
     liver = ds.X[ds.labels == "Liver"].mean(0) < ds.X[stomach].mean(0)
-    print(
-        f"Liver mean is below the stomach mean in {liver.sum()} of {len(liver)} genes"
-    )
+    say(f"Liver mean is below the stomach mean in {liver.sum()} of {len(liver)} genes")
 
     X_less, _, dropped = drop_low_variance(ds.X, ds.genes)
     after = project(X_less, ds.y)
     draw_low_variance(before, after, ds.labels, out / f"pca_low_variance{sfx}.png")
-    print(f"\nDropped low-variance genes: {', '.join(dropped)}")
+    say(f"\nDropped low-variance genes: {', '.join(dropped)}")
     for name, p in (("before", before), ("after", after)):
-        print(
+        say(
             f"PCA {name}: PC1 {100 * p.explained[0]:.1f}%, PC2 {100 * p.explained[1]:.1f}%, "
             f"tissue Silhouette in the plane {p.tissue_silhouette:.3f}"
         )
 
-    print("\nPseudo-labels on the fixed split (macro-F1)")
+    say("\nPseudo-labels on the fixed split (macro-F1)")
     for fraction in HIDDEN_FRACTIONS:
         r = pseudo_label(ds, train, test, fraction, RANDOM_STATE)
-        print(
+        say(
             f"{fraction:.0%} hidden: {r.n_labelled} labelled only {r.baseline_f1:.3f}, "
             f"with {r.n_hidden} pseudo-labels {r.pseudo_f1:.3f} "
             f"({r.pseudo_accuracy:.1%} of them correct), all true labels {rf.macro_f1:.3f}"
@@ -227,10 +231,10 @@ def main(argv: list[str] | None = None) -> int:
         list(rows[0]),
         [[r["seed"], *(f"{v:.6f}" for v in list(r.values())[1:])] for r in rows],
     )
-    print(f"\n{len(rows)} random splits: mean (SD) min-max")
+    say(f"\n{len(rows)} random splits: mean (SD) min-max")
     for key in list(rows[0])[1:]:
         mean, sd, lo, hi = summary(rows, key)
-        print(f"{key:<10} {mean:.3f} ({sd:.3f}) {lo:.3f}-{hi:.3f}")
+        say(f"{key:<10} {mean:.3f} ({sd:.3f}) {lo:.3f}-{hi:.3f}")
     for a, b in (
         ("logreg", "rf"),
         ("pseudo_30", "base_30"),
@@ -238,10 +242,12 @@ def main(argv: list[str] | None = None) -> int:
     ):
         gain = [{"d": r[a] - r[b]} for r in rows]
         mean, _, lo, hi = summary(gain, "d")
-        print(
+        say(
             f"{a} vs {b}: better in {wins(rows, a, b)}, worse in {wins(rows, b, a)}; "
             f"difference {mean:+.3f} ({lo:+.3f} to {hi:+.3f})"
         )
+    text = "\n".join(log) + "\n"
+    (out / f"pipeline_output{sfx}.txt").write_text(text, encoding="utf-8")
     print(f"\nWrote results to {out}")
 
     if args.pdf:
