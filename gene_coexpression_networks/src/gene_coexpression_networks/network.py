@@ -137,7 +137,10 @@ def eigengene(log: pd.DataFrame, genes: list[str]) -> tuple[np.ndarray, float]:
     z = block.sub(block.mean(axis=1), axis=0).div(block.std(axis=1), axis=0).to_numpy()
     _, singular, vt = np.linalg.svd(z, full_matrices=False)
     score = vt[0] if vt[0] @ z.mean(axis=0) >= 0 else -vt[0]
-    return score / score.std(ddof=1), float(singular[0] ** 2 / (singular**2).sum())
+    # rounded so that patients with equal expression stay tied on every platform
+    return (score / score.std(ddof=1)).round(9), float(
+        singular[0] ** 2 / (singular**2).sum()
+    )
 
 
 def association(
