@@ -61,3 +61,17 @@ pre-commit:
                 - name: pytest
                   root: clustering/
                   run: uv run pytest -q
+          - name: drug_repurposing
+            group:
+              jobs:
+                - name: ruff check --fix
+                  root: drug_repurposing/
+                  run: uv run ruff check --fix .
+                  stage_fixed: true
+                - name: ruff format
+                  root: drug_repurposing/
+                  run: uv run ruff format .
+                  stage_fixed: true
+                - name: pytest
+                  root: drug_repurposing/
+                  run: uv run pytest -q
