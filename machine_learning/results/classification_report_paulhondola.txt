@@ -1,0 +1,27 @@
+=== Random Forest ===
+                                precision    recall  f1-score   support
+
+                  Brain_Cortex      1.000     1.000     1.000        20
+                 Colon_Sigmoid      0.630     0.850     0.723        20
+              Colon_Transverse      0.824     0.700     0.757        20
+                         Liver      1.000     1.000     1.000        20
+Small_Intestine_Terminal_Ileum      0.944     0.850     0.895        20
+                       Stomach      1.000     0.900     0.947        20
+
+                      accuracy                          0.883       120
+                     macro avg      0.900     0.883     0.887       120
+                  weighted avg      0.900     0.883     0.887       120
+
+=== Logistic Regression ===
+                                precision    recall  f1-score   support
+
+                  Brain_Cortex      1.000     1.000     1.000        20
+                 Colon_Sigmoid      0.875     0.700     0.778        20
+              Colon_Transverse      0.826     0.950     0.884        20
+                         Liver      1.000     1.000     1.000        20
+Small_Intestine_Terminal_Ileum      0.909     1.000     0.952        20
+                       Stomach      1.000     0.950     0.974        20
+
+                      accuracy                          0.933       120
+                     macro avg      0.935     0.933     0.931       120
+                  weighted avg      0.935     0.933     0.931       120

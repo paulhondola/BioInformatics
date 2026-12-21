@@ -61,3 +61,17 @@ pre-commit:
                 - name: pytest
                   root: clustering/
                   run: uv run pytest -q
+          - name: machine_learning
+            group:
+              jobs:
+                - name: ruff check --fix
+                  root: machine_learning/
+                  run: uv run ruff check --fix .
+                  stage_fixed: true
+                - name: ruff format
+                  root: machine_learning/
+                  run: uv run ruff format .
+                  stage_fixed: true
+                - name: pytest
+                  root: machine_learning/
+                  run: uv run pytest -q
